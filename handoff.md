@@ -252,7 +252,7 @@ flowchart LR
 
 ### P1：測試自動化與覆蓋率補強
 - [ ] **E2E 測試自動化**：將目前以 `playwright-cli` 手動執行的瀏覽器驗證正式化為 Playwright 自動化測試（可搭配 mock Gemini 後端於 CI 執行），涵蓋首頁導覽、審查／診斷送出流程、錯誤顯示與 XSS 純文字渲染驗證。
-- [ ] **補齊既有 12 行覆蓋缺口**：新增 `GET /api/info`、`/api/health` 回應結構、20,000 字邊界值、`/api/bugfix` 無金鑰 500 與 AI 失敗 503、`GEMINI_MODEL` 覆寫等測試；並將 `check_api.py` 補上明確斷言與非零失敗結束碼。
+- [ ] **補齊剩餘覆蓋缺口**（跨端點共享限流、非物件 JSON、413、欄位標籤等已隨 P0 修復補上）：新增 `GET /api/info`、`/api/health` 回應結構細部、`GEMINI_MODEL` 覆寫、以及 `.env` 測試隔離的測試；並將 `check_api.py` 補上明確斷言與非零失敗結束碼。
 
 ### P2：功能演進與效能最佳化
 - [ ] **思考預算（`thinkingBudget`）與 SDK 連線調整**：評估對 `gemini-3.5-flash-lite` 透過 `types.GenerateContentConfig(thinking_config=types.ThinkingConfig(thinking_budget=0))` 實測延遲與審查品質的取捨；同時加入 HTTP timeout 與 `GeminiClient` 實例重用。
