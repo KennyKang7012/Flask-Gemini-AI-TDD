@@ -53,7 +53,9 @@ def create_app():
                 "default-src 'self'; "
                 "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
                 "script-src 'self' https://cdn.jsdelivr.net; "
-                "img-src 'self' data:; connect-src 'self'"
+                "img-src 'self' data:; connect-src 'self'; "
+                "object-src 'none'; frame-ancestors 'none'; "
+                "base-uri 'self'; form-action 'self'"
             ),
         )
         return resp

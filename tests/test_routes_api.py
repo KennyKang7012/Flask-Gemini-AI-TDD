@@ -158,6 +158,30 @@ def test_review_api_gemini_failure_returns_503(client, monkeypatch):
     assert body["error"]["code"] == "AI_SERVICE_ERROR"
 
 
+# ---------- D-4：bugfix 錯誤路徑覆蓋 ----------
+
+
+def test_bugfix_api_without_key_returns_500(client, monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    res = client.post("/api/bugfix", json={"code": "x", "symptoms": "err"})
+    assert res.status_code == 500
+    body = res.get_json()
+    assert body["error"]["code"] == "INTERNAL_SERVER_ERROR"
+    assert "GEMINI_API_KEY" not in body["error"]["message"]
+
+
+def test_bugfix_api_gemini_failure_returns_503(client, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+
+    def broken_generate(self, prompt):
+        raise ConnectionError("network down")
+
+    monkeypatch.setattr(GeminiClient, "generate", broken_generate)
+    res = client.post("/api/bugfix", json={"code": "x", "symptoms": "err"})
+    assert res.status_code == 503
+    assert res.get_json()["error"]["code"] == "AI_SERVICE_ERROR"
+
+
 # ---------- 速率限制 ----------
 
 

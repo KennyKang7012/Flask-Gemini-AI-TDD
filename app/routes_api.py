@@ -136,7 +136,7 @@ def review_api():
     data = _get_json_body()
     if data is None:
         return _error(
-            "請求必須為 application/json 格式。", "VALIDATION_ERROR", 400
+            "請求必須為 JSON 物件（application/json 格式）。", "VALIDATION_ERROR", 400
         )
 
     code = _extract_str(data, "code")
@@ -201,7 +201,7 @@ def bugfix_api():
     data = _get_json_body()
     if data is None:
         return _error(
-            "請求必須為 application/json 格式。", "VALIDATION_ERROR", 400
+            "請求必須為 JSON 物件（application/json 格式）。", "VALIDATION_ERROR", 400
         )
 
     code = _extract_str(data, "code")
@@ -223,6 +223,18 @@ def bugfix_api():
             "symptoms 或 error_message 至少需提供一項。", "VALIDATION_ERROR", 400
         )
 
+    # C-3 補強：長度上限以「實際內容」計算（不含語意標籤），避免恰好 20,000 字被標籤擠爆
+    if (
+        len(symptoms)
+        + len(error_message)
+        + len(environment)
+        + len(context)
+        > MAX_INPUT_CHARS
+    ):
+        return _error(
+            f"錯誤訊息長度超出上限（{MAX_INPUT_CHARS} 字）。", "VALIDATION_ERROR", 400
+        )
+
     # 帶語意標籤組裝，避免環境資訊被誤判為錯誤內容（C-3 第二點）
     sections = []
     if symptoms:
@@ -234,10 +246,6 @@ def bugfix_api():
     if context:
         sections.append(f"補充資訊（Context）：\n{context}")
     composed = "\n\n".join(sections)
-    if len(composed) > MAX_INPUT_CHARS:
-        return _error(
-            f"錯誤訊息長度超出上限（{MAX_INPUT_CHARS} 字）。", "VALIDATION_ERROR", 400
-        )
 
     try:
         req = BugfixRequest(code=code, error_message=composed)

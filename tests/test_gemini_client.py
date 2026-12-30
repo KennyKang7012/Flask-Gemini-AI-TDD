@@ -59,6 +59,22 @@ def test_underlying_client_is_reused(monkeypatch):
     assert c1._client is c2._client
 
 
+# ---------- D-1：金鑰輪替時重建客戶端 ----------
+
+
+def test_client_rebuilt_when_key_changes(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "key-a")
+    first = GeminiClient()._client
+
+    monkeypatch.setenv("GEMINI_API_KEY", "key-b")
+    second = GeminiClient()._client
+
+    assert first is not second  # D-1：金鑰異動必須重建，不得沿用舊金鑰
+
+    third = GeminiClient()._client
+    assert second is third  # 相同金鑰則重用
+
+
 def test_explicit_model_overrides_default(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     c = GeminiClient(model="custom-model")

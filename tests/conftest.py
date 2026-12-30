@@ -1,16 +1,25 @@
-"""pytest 共用 fixtures（Phase 5.4 起使用）。"""
+"""pytest 共用 fixtures 與測試環境隔離（D-1/D-2 修復）。"""
 
 import pytest
 
 from app import create_app
+from app.services import gemini_client
+
+
+@pytest.fixture(autouse=True)
+def _isolate_gemini_env(monkeypatch):
+    """D-1/D-2 修復：對「所有」測試強制使用測試設定，避免宿主環境汙染，
+    並在每個測試前後重置 gemini_client 模組級快取。"""
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    gemini_client.reset_client()
+    yield
+    # 測試結束後 monkeypatch 會自動還原環境；快取同樣重置
+    gemini_client.reset_client()
 
 
 @pytest.fixture
-def app(monkeypatch):
-    # 測試隔離：測試期間一律使用測試設定，避免 load_dotenv() 載入真實 .env
-    # （曾發生紅階段測試打到真實 Gemini 的情況；handoff P1 亦列入）
-    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
-    monkeypatch.setenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+def app(_isolate_gemini_env):
     app = create_app()
     app.config.update(TESTING=True)
     app.limiter.reset()  # 每個測試重置速率限制計數，避免互相污染

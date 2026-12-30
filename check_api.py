@@ -98,11 +98,13 @@ def main():
         "review 回應結構",
         status == 200 and bool(body.get("data", {}).get("raw_response")),
     )
+    _data = body.get("data", {})
     check(
         "review 別名一致",
-        body.get("data", {}).get("review_text") == body.get("data", {}).get("raw_response"),
+        status == 200
+        and bool(_data.get("raw_response"))
+        and _data.get("review_text") == _data.get("raw_response"),
     )
-    status, body = _request("GET", "/api/health")  # 避免突發配額計數混亂的緩衝
     print("=== 5. 真實呼叫：錯誤診斷 ===")
     t0 = time.time()
     status, body = _request(
@@ -121,24 +123,38 @@ def main():
         "bugfix 回應結構",
         status == 200 and bool(body.get("data", {}).get("raw_response")),
     )
+    _data = body.get("data", {})
     check(
         "bugfix 別名一致",
-        body.get("data", {}).get("bugfix_text") == body.get("data", {}).get("raw_response"),
+        status == 200
+        and bool(_data.get("raw_response"))
+        and _data.get("bugfix_text") == _data.get("raw_response"),
     )
-    status, body = _request("GET", "/api/health")
 
-    print("=== 6. 速率限制（共享 10 次/分鐘）===")
+    print("=== 6. 速率限制（共享 10 次/分鐘，跨端點鑑別）===")
+    endpoints = ["/api/health", "/api/info"]
     statuses = []
-    for _ in range(12):
-        s, _body = _request("GET", "/api/health")
-        statuses.append(s)
-        if s != 200:
+    for _ in range(6):
+        for path in endpoints:
+            s, _body = _request("GET", path)
+            statuses.append(s)
+            if s == 429:
+                break
+        if statuses and statuses[-1] == 429:
             break
-    print("連續 /api/health 狀態碼：", " → ".join(map(str, statuses)))
-    check("突發請求觸發 429", 429 in statuses, f"序列：{statuses}")
+    print("跨端點突發狀態碼：", " → ".join(map(str, statuses)))
+    check(
+        "429 觸發（共享限流鑑別）",
+        429 in statuses,
+        f"序列：{statuses}；每端點輪流僅各 {max(statuses.count(200), 0) // len(endpoints) + 1} 次，"
+        "若為每端點各自配額則永遠不會觸發 429",
+    )
     if 429 in statuses:
         s, b = _request("GET", "/api/health")
-        check("429 錯誤碼 RATE_LIMIT", s == 429 and b.get("error", {}).get("code") == "RATE_LIMIT")
+        check(
+            "429 錯誤碼 RATE_LIMIT",
+            s == 429 and b.get("error", {}).get("code") == "RATE_LIMIT",
+        )
 
     print()
     if failures:
