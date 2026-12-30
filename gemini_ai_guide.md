@@ -37,14 +37,14 @@ Maven を使用している場合は、依存関係に次のものを追加し�
 ```
 
 1. 新しい Apps Script プロジェクトを作成するには、 [script.new](https://script.google.com/u/0/home/projects/create?hl=ja) に移動します。
-2. \[**無題のプロジェクト**\] をクリックします。
-3. Apps Script プロジェクトの名前を「 **AI Studio** 」に変更し、\[**名前を変更**\] をクリックします。
+2. [**無題のプロジェクト**] をクリックします。
+3. Apps Script プロジェクトの名前を「 **AI Studio** 」に変更し、[**名前を変更**] をクリックします。
 4. [API キー](https://developers.google.com/apps-script/guides/properties?hl=ja#manage_script_properties_manually) を設定します。
-  1. 左側の \[**プロジェクト設定**\] ![プロジェクト設定のアイコン](https://fonts.gstatic.com/s/i/short-term/release/googlesymbols/settings/default/24px.svg) をクリックします。
-  2. \[**スクリプト プロパティ**\] で \[**スクリプト プロパティを追加**\] をクリックします。
-  3. \[**プロパティ**\] に、キー名「 `GEMINI_API_KEY` 」を入力します。
-  4. \[**値**\] に、API キーの値を入力します。
-  5. \[**スクリプト プロパティを保存**\] をクリックします。
+  1. 左側の [**プロジェクト設定**] ![プロジェクト設定のアイコン](https://fonts.gstatic.com/s/i/short-term/release/googlesymbols/settings/default/24px.svg) をクリックします。
+  2. [**スクリプト プロパティ**] で [**スクリプト プロパティを追加**] をクリックします。
+  3. [**プロパティ**] に、キー名「 `GEMINI_API_KEY` 」を入力します。
+  4. [**値**] に、API キーの値を入力します。
+  5. [**スクリプト プロパティを保存**] をクリックします。
 5. `Code.gs` ファイルの内容を次のコードに置き換えます。
 
 ## 最初のリクエストを送信する
@@ -58,7 +58,7 @@ Gemini API ドキュメントのすべてのコードサンプルでは、環境
 ```
 from google import genai
 
-# The client gets the API key from the environment variable \`GEMINI_API_KEY\`.
+# The client gets the API key from the environment variable `GEMINI_API_KEY`.
 client = genai.Client()
 
 response = client.models.generate_content(
@@ -69,7 +69,7 @@ print(response.text)
 ```
 import { GoogleGenAI } from "@google/genai";
 
-// The client gets the API key from the environment variable \`GEMINI_API_KEY\`.
+// The client gets the API key from the environment variable `GEMINI_API_KEY`.
 const ai = new GoogleGenAI({});
 
 async function main() {
@@ -94,7 +94,7 @@ import (
 
 func main() {
     ctx := context.Background()
-    // The client gets the API key from the environment variable \`GEMINI_API_KEY\`.
+    // The client gets the API key from the environment variable `GEMINI_API_KEY`.
     client, err := genai.NewClient(ctx, nil)
     if err != nil {
         log.Fatal(err)
@@ -120,7 +120,7 @@ import com.google.genai.types.GenerateContentResponse;
 
 public class GenerateTextFromTextInput {
   public static void main(String[] args) {
-    // The client gets the API key from the environment variable \`GEMINI_API_KEY\`.
+    // The client gets the API key from the environment variable `GEMINI_API_KEY`.
     Client client = new Client();
 
     GenerateContentResponse response =
@@ -236,7 +236,7 @@ curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:g
           }
         ]
       }
-    ]
+    ],
     "generationConfig": {
       "thinkingConfig": {
         "thinkingBudget": 0
