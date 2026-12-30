@@ -1,0 +1,116 @@
+/* AI 程式碼審查工具：自訂樣式（覆寫 Bootstrap 配色） */
+:root {
+  --ai-primary: #4a90e2;
+  --ai-primary-dark: #3a7bc8;
+  --ai-success: #5cb85c;
+  --ai-success-dark: #449d44;
+  --ai-danger: #d9534f;
+  --ai-navbar-height: 64px;
+}
+
+body {
+  padding-top: var(--ai-navbar-height);
+}
+
+/* 導覽列（高度 64px） */
+.ai-navbar {
+  background-color: var(--ai-primary);
+  min-height: var(--ai-navbar-height);
+}
+
+/* 主色按鈕 */
+.btn-ai-primary {
+  --bs-btn-bg: var(--ai-primary);
+  --bs-btn-border-color: var(--ai-primary);
+  --bs-btn-hover-bg: var(--ai-primary-dark);
+  --bs-btn-hover-border-color: var(--ai-primary-dark);
+  --bs-btn-active-bg: var(--ai-primary-dark);
+  --bs-btn-active-border-color: var(--ai-primary-dark);
+  --bs-btn-color: #fff;
+  --bs-btn-hover-color: #fff;
+}
+
+.btn-ai-success {
+  --bs-btn-bg: var(--ai-success);
+  --bs-btn-border-color: var(--ai-success);
+  --bs-btn-hover-bg: var(--ai-success-dark);
+  --bs-btn-hover-border-color: var(--ai-success-dark);
+  --bs-btn-active-bg: var(--ai-success-dark);
+  --bs-btn-active-border-color: var(--ai-success-dark);
+  --bs-btn-color: #fff;
+  --bs-btn-hover-color: #fff;
+}
+
+/* 卡片與輸入區 */
+.index-card {
+  max-width: 450px;
+  margin-inline: auto;
+}
+
+.code-area {
+  min-height: 400px;
+  font-family: SFMono-Regular, Consolas, "Courier New", monospace;
+  font-size: 0.9rem;
+}
+
+.code-area-sm {
+  min-height: 250px;
+  font-family: SFMono-Regular, Consolas, "Courier New", monospace;
+  font-size: 0.9rem;
+}
+
+.message-area {
+  min-height: 150px;
+  font-family: SFMono-Regular, Consolas, "Courier New", monospace;
+  font-size: 0.9rem;
+}
+
+/* 開關以行內方式排列 */
+.form-switch-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-right: 1rem;
+}
+
+/* 載入遮罩 */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  background-color: rgba(255, 255, 255, 0.75);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 結果卡片的程式碼區塊 */
+pre.ai-code-block {
+  background-color: #f5f5f5;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  padding: 0.75rem;
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* 響應式斷點 */
+@media (max-width: 768px) {
+  .code-area,
+  .code-area-sm {
+    min-height: 250px;
+  }
+}
+
+@media (max-width: 480px) {
+  .index-card {
+    max-width: 100%;
+  }
+
+  .code-area,
+  .code-area-sm {
+    min-height: 150px;
+  }
+}

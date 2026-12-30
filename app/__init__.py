@@ -20,6 +20,10 @@ def create_app():
     # 讀取專案根目錄的 .env（供 GEMINI_API_KEY 等設定使用）
     load_dotenv()
 
+    # Phase 5.3：註冊畫面路由（web blueprint）
+    from .routes_web import web
+    app.register_blueprint(web)
+
     @app.errorhandler(500)
     def handle_500(e):
         # Phase 1 基本保底：未捕捉例外回傳簡單錯誤頁

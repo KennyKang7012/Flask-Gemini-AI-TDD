@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-12 col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h1 class="h4 mb-1">錯誤診斷</h1>
+        <p class="text-muted small mb-3">輸入程式碼與錯誤訊息，AI 將協助找出問題原因與修復方式</p>
+
+        <form id="bugfix-form" novalidate>
+          <label class="fw-semibold" for="code">有問題的程式碼</label>
+          <textarea id="code" name="code" class="form-control code-area-sm mb-3"
+                    placeholder="請貼上發生錯誤的程式碼"></textarea>
+
+          <label class="fw-semibold" for="error_message">錯誤訊息</label>
+          <textarea id="error_message" name="error_message" class="form-control message-area mb-3"
+                    placeholder="貼上完整的錯誤訊息（例外類型、訊息、堆疊追蹤等）"></textarea>
+
+          <div id="bugfix-error" class="alert alert-danger d-none" role="alert"></div>
+
+          <button id="btn-bugfix" type="button" class="btn btn-ai-primary">開始診斷</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-6">
+    <div id="bugfix-empty" class="card text-muted shadow-sm">
+      <div class="card-body text-center py-5">
+        <p class="mb-0">請在左側輸入程式碼與錯誤，開始分析</p>
+      </div>
+    </div>
+    <div id="bugfix-result" class="mt-3"></div>
+  </div>
+</div>
+{% endblock %}

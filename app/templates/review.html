@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-9">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h1 class="h4 mb-1">程式碼審查</h1>
+        <p class="text-muted small mb-3">請貼上程式碼並選擇審查設定</p>
+
+        <form id="review-form" novalidate>
+          <label class="fw-semibold" for="code">審查對象程式碼</label>
+          <textarea id="code" name="code" class="form-control code-area mb-3"
+                    placeholder="// 請在此貼上程式碼&#10;// 範例：&#10;function calculate(a, b) {&#10;  return a + b;&#10;}"></textarea>
+
+          <div class="mb-3">
+            <span class="fw-semibold d-block mb-1">審查等級</span>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" name="level" id="level-beginner" value="beginner" checked>
+              <label class="form-check-label" for="level-beginner">初學者</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" name="level" id="level-intermediate" value="intermediate">
+              <label class="form-check-label" for="level-intermediate">中級</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" name="level" id="level-advanced" value="advanced">
+              <label class="form-check-label" for="level-advanced">進階</label>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <span class="fw-semibold d-block mb-1">審查面向</span>
+            {% set aspect_options = [
+                ("security", "安全性", false),
+                ("performance", "效能", false),
+                ("readability", "可讀性", false),
+                ("maintainability", "可維護性", false),
+                ("best_practices", "最佳實踐", true),
+            ] %}
+            {% for key, label, checked in aspect_options %}
+            <div class="form-check form-switch form-switch-inline">
+              <input class="form-check-input" type="checkbox" role="switch"
+                     name="aspect" id="aspect-{{ key }}" value="{{ key }}"
+                     {{ "checked" if checked else "" }}>
+              <label class="form-check-label" for="aspect-{{ key }}">{{ label }}</label>
+            </div>
+            {% endfor %}
+          </div>
+
+          <div id="review-error" class="alert alert-danger d-none" role="alert"></div>
+
+          <button id="btn-review" type="button" class="btn btn-ai-primary">執行審查</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="review-result" class="mt-3"></div>
+  </div>
+</div>
+{% endblock %}

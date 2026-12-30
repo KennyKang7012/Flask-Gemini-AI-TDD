@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <div class="card shadow-sm index-card">
+      <div class="card-body text-center py-5">
+        <h1 class="h3 mb-3">AI 程式碼審查工具</h1>
+        <p class="text-muted mb-4">由 AI 分析您的程式碼，協助提升程式碼品質</p>
+        <div class="d-grid gap-3">
+          <a class="btn btn-ai-primary btn-lg" href="/review">開始程式碼審查</a>
+          <a class="btn btn-ai-success btn-lg" href="/bugfix">錯誤診斷</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
