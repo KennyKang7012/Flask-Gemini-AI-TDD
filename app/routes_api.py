@@ -3,12 +3,14 @@
 Phase 7（design_zh.md §5/§11/§14/§15）：
 - POST /api/review、POST /api/bugfix（統一回應結構）
 - GET /api/health、GET /api/info（§5.4 追加端點）
-- /api/* 共享速率限制：每分鐘 10 次（flask-limiter shared_limit）
-- 錯誤碼：VALIDATION_ERROR(400) / RATE_LIMIT(429) / AI_SERVICE_ERROR(503) / INTERNAL_SERVER_ERROR(500)
+- /api/* 共享速率限制：每分鐘 10 次（flask-limiter scope 共享額度）
+- 錯誤碼：VALIDATION_ERROR(400) / RATE_LIMIT(429) /
+  AI_SERVICE_ERROR(503) / INTERNAL_SERVER_ERROR(500)
 - 依設計使用絕對匯入（相對匯入在 run.py 執行時會出錯）
 
 統一回應結構：
-- 成功：{"success": True, "data": {"raw_response": ..., "review_text"/"bugfix_text": ...}, "message": ...}
+- 成功：{"success": True, "data": {"raw_response": ...,
+  "review_text"/"bugfix_text": ...}, "message": ...}
 - 失敗：{"success": False, "error": {"code": ..., "message": ...}}
 """
 

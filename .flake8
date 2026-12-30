@@ -1,0 +1,9 @@
+[flake8]
+exclude =
+    .venv,
+    .pytest_cache,
+    __pycache__,
+max-line-length = 100
+extend-exclude =
+    build,
+    dist

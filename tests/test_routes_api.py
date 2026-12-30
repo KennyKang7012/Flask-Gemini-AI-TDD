@@ -145,15 +145,10 @@ def test_review_api_gemini_failure_returns_503(client, monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
 
     def broken_generate(self, prompt):
-        raise RuntimeError("gemini connection lost")
+        raise ConnectionError("network down")
 
-    # RuntimeError 是 GeminiClient 內部呼叫層的例外型別，
-    # 透過 routes 的分層處理應歸為 AI_SERVICE_ERROR（503）。
-    monkeypatch.setattr(
-        GeminiClient, "generate", lambda self, prompt: (_ for _ in ()).throw(
-            ConnectionError("network down")
-        )
-    )
+    # Gemini 呼叫層的例外應歸為 AI 服務錯誤（503），而非外洩細節
+    monkeypatch.setattr(GeminiClient, "generate", broken_generate)
 
     res = client.post("/api/review", json={"code": "x"})
     assert res.status_code == 503
