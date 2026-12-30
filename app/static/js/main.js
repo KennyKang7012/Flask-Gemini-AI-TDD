@@ -122,9 +122,11 @@ function setupReviewForm() {
     const levelInput = form.querySelector('input[name="level"]:checked');
     const level = levelInput ? levelInput.value : "beginner";
 
-    const aspects = {};
+    const aspects = [];
     form.querySelectorAll('input[name="aspect"]').forEach((el) => {
-      aspects[el.value] = el.checked;
+      if (el.checked) {
+        aspects.push(el.value); // §5.1：aspects 以陣列格式傳遞
+      }
     });
 
     hideAllStates("review-error", "review-result");
