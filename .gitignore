@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# 測試與覆蓋率
+.pytest_cache/
+.coverage
+htmlcov/
+
+# 環境變數（含 API 金鑰，禁止提交）
+.env
+
+# 編輯器
+.vscode/
+.idea/
