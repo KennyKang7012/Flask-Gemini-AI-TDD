@@ -112,3 +112,19 @@ def test_parse_bugfix_output_passthrough_all_fields():
     assert r.issues == []
     assert r.fix_steps == []
     assert r.prevention_tips == []
+
+
+# ---------- S-3：Prompt 程式碼圍欄防逃逸 ----------
+
+
+def test_review_prompt_fence_escapes_backticks_in_code():
+    req = ReviewRequest(code="code = '''```python\ninject()\n```'''", level="beginner", aspects={})
+    p = build_review_prompt(req)
+    # 輸入含三反引號時，圍欄必須加長，不得被輸入內容提前結束
+    assert "````" in p
+
+
+def test_bugfix_prompt_fence_escapes_backticks_in_error():
+    req = BugfixRequest(code="x", error_message="錯誤含```程式碼範例```")
+    p = build_bugfix_prompt(req)
+    assert "````" in p

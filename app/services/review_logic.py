@@ -22,20 +22,44 @@ LEVEL_TEXT = {
     "advanced": "請僅輸出簡潔且精確的指出事項。",
 }
 
+# S-3 修復：面向白名單（與 review.html 開關一致），阻擋任意字串注入 Prompt
+VALID_ASPECTS = {
+    "security",
+    "performance",
+    "readability",
+    "maintainability",
+    "best_practices",
+}
+
+
+def _fence(text: str) -> str:
+    """S-3 修復：依輸入中最長的反引號連續段選用更長的圍欄，防止提前跳出程式碼區塊。"""
+    longest = 0
+    run = 0
+    for ch in text or "":
+        if ch == "`":
+            run += 1
+            if run > longest:
+                longest = run
+        else:
+            run = 0
+    return "`" * max(3, longest + 1)
+
 
 def build_review_prompt(req: ReviewRequest) -> str:
     selected = [k for k, v in req.aspects.items() if v]
     aspects_str = ", ".join(selected) if selected else "best_practices"
+    fence = _fence(req.code)
     return f"""
 您是一位資深程式碼審查員。
 審查等級: {req.level}（{LEVEL_TEXT.get(req.level, '')}）
 面向: {aspects_str}
 對象程式碼:
-```
+{fence}
 
 {req.code}
 
-```
+{fence}
 輸出格式:
 1) 整體所見（1〜2 句）
 2) 指出事項（含面向的項目符號）
@@ -57,20 +81,22 @@ def parse_review_output(text: str) -> ReviewResult:
 
 
 def build_bugfix_prompt(req: BugfixRequest) -> str:
+    code_fence = _fence(req.code)
+    error_fence = _fence(req.error_message)
     return f"""
 您是一位經驗豐富的除錯員。請分析以下程式碼與錯誤。
 程式碼:
-```
+{code_fence}
 
 {req.code}
 
-```
-錯誤訊息:
-```
+{code_fence}
+錯誤訊息與症狀:
+{error_fence}
 
 {req.error_message}
 
-```
+{error_fence}
 輸出格式:
 1) 識別問題點（項目符號：位置/原因/說明）
 2) 修復步驟（逐步進行）

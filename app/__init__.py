@@ -23,6 +23,8 @@ limiter = Limiter(
 
 def create_app():
     app = Flask(__name__)
+    # S-4 修復：限制請求體大小（1 MB），超額由 HTTPException 處理器回 413 JSON
+    app.config["MAX_CONTENT_LENGTH"] = 1024 * 1024
 
     # 讀取專案根目錄的 .env（供 GEMINI_API_KEY 等設定使用）
     load_dotenv()

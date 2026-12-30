@@ -56,16 +56,28 @@ function hideAllStates(errorId, resultId) {
 
 // ---------- postJSON 輔助函式 ----------
 
-async function postJSON(url, body) {
+async function postJSON(url, body, timeoutMs) {
+  // C-8 修復：fetch 設定逾時（預設 120 秒），避免伺服器/網路掛住時遮罩永久卡住
+  const controller = new AbortController();
+  const timer = setTimeout(
+    () => controller.abort(),
+    typeof timeoutMs === "number" ? timeoutMs : 120000,
+  );
   let res;
   try {
     res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
+      signal: controller.signal,
     });
   } catch (e) {
+    if (e && e.name === "AbortError") {
+      throw new Error("處理逾時，請稍後再試。");
+    }
     throw new Error("無法連線到伺服器，請檢查網路狀態後重試。");
+  } finally {
+    clearTimeout(timer);
   }
 
   let json = null;
@@ -117,7 +129,8 @@ function setupReviewForm() {
     return; // 其他頁面
   }
 
-  document.getElementById("btn-review").addEventListener("click", async () => {
+  const btn = document.getElementById("btn-review");
+  btn.addEventListener("click", async () => {
     const code = document.getElementById("code").value.trim();
     const levelInput = form.querySelector('input[name="level"]:checked');
     const level = levelInput ? levelInput.value : "beginner";
@@ -136,6 +149,7 @@ function setupReviewForm() {
     }
 
     showLoading();
+    btn.disabled = true; // C-8 修復：送出期間停用按鈕防連點
     try {
       const result = await postJSON("/api/review", {
         code: code,
@@ -153,6 +167,7 @@ function setupReviewForm() {
       showError("review-error", e.message || "發生錯誤。");
     } finally {
       hideLoading();
+      btn.disabled = false;
     }
   });
 }
@@ -165,7 +180,8 @@ function setupBugfixForm() {
     return; // 其他頁面
   }
 
-  document.getElementById("btn-bugfix").addEventListener("click", async () => {
+  const btn = document.getElementById("btn-bugfix");
+  btn.addEventListener("click", async () => {
     const code = document.getElementById("code").value.trim();
     const errorMessage = document.getElementById("error_message").value.trim();
 
@@ -178,6 +194,7 @@ function setupBugfixForm() {
     }
 
     showLoading();
+    btn.disabled = true; // C-8 修復：送出期間停用按鈕防連點
     try {
       const result = await postJSON("/api/bugfix", {
         code: code,
@@ -195,6 +212,7 @@ function setupBugfixForm() {
       showError("bugfix-error", e.message || "發生錯誤。");
     } finally {
       hideLoading();
+      btn.disabled = false;
     }
   });
 }

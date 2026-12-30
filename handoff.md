@@ -30,11 +30,11 @@
 | Phase 10 | 最終整合確認與文件 | ✅ 完成 | `README.md` 建置指南、瀏覽器手動驗證（`9813071`） |
 
 ### 品質基線數據（實測確認）
-- **自動化測試（`pytest`）**：**32 passed / 0 failed**（`test_gemini_client.py` 6、`test_review_logic.py` 12、`test_routes_api.py` 12、`test_routes_web.py` 2）。
-- **測試覆蓋率（`coverage` on `app/`）**：**94%**（203 statements，12 missed，高於設計要求之 80% 門檻；未覆蓋行號集中於 `app/__init__.py#L43-L44` 及 `app/routes_api.py#L54, 106, 140, 173, 183, 191, 199-202`）。
+- **自動化測試（`pytest`）**：**51 passed / 0 failed**（`test_gemini_client.py` 6、`test_review_logic.py` 14、`test_routes_api.py` 28、`test_routes_web.py` 3）。
+- **測試覆蓋率（`coverage` on `app/`）**：**93%**（251 statements，17 missed，高於設計要求之 80% 門檻）。
 - **程式碼風格（`flake8`）**：**0 errors / 0 warnings**（`max-line-length = 100`）。
 - **版控安全**：`.env` 已列入 `.gitignore` 且確認未納入 Git 追蹤。
-- **已知審查問題與修復進度**：詳見 `code_review_report.md`（共 4 High / 9 Medium / 5 Low）；其中 **P0 的 4 項 High 問題已在 `fix/review-highs` 分支進行修復中**。
+- **已知審查問題與修復進度**：詳見 `code_review_report.md`（共 4 High / 9 Medium / 5 Low）；High 4 項與 Medium 6 項（C-3/C-4/C-6/S-2/S-3/S-4）已修復（`fix/review-highs`、`fix/review-mediums`），前端防連點與逾時（C-8）亦已一併處理。
 
 ---
 
@@ -55,8 +55,8 @@
 - **原始設計意圖**：
   - 於 `app/__init__.py` 使用 `storage_uri="memory://"`（適合單程序本地 MVP），刻意**不設定** `default_limits`，避免瀏覽一般 HTML 頁面（`/`、`/review`、`/bugfix`）佔用 API 配額。
   - 於 `/api/*` 四支端點加上 `scope="api"`，原意為共享「每分鐘 10 次」額度。
-- **已知缺陷（修復進行中：`fix/review-highs` 分支）**：
-  - 程式碼審查（`code_review_report.md` C-1）實測確認：`app/routes_api.py` 目前使用 `@limiter.limit("10 per minute", scope="api")`，在 `flask-limiter==3.8.0` 中此寫法仍會按端點分開計數（各端點獨立 10 次/分鐘），**必須改用 `@limiter.shared_limit("10 per minute", scope="api")`** 才會真正跨端點共享額度。該項已列入 `fix/review-highs` 分支修復中。
+- **已知缺陷（已修復：`fix/review-highs` 分支）**：
+  - 程式碼審查（`code_review_report.md` C-1）實測確認：`app/routes_api.py` 原使用 `@limiter.limit("10 per minute", scope="api")`，在 `flask-limiter==3.8.0` 中此寫法仍會按端點分開計數（各端點獨立 10 次/分鐘），**必須改用 `@limiter.shared_limit("10 per minute", scope="api")`** 才會真正跨端點共享額度。該項已修復，並補上跨端點共享限流的鑑別性測試。
 
 ### 4. `parse_review_output` / `parse_bugfix_output` 暫未接入 API
 - **決策**：`app/services/review_logic.py` 與 `app/domain/models.py` 雖已實作解析純函式與 `ReviewResult` / `BugfixResult` 等 dataclass 並通過單元測試，但 `routes_api.py` 目前直接回傳 Gemini 原始文字 `raw_response`，由前端以 `<pre>` + `textContent` 安全呈現。
@@ -223,11 +223,11 @@ flowchart LR
 
 | 檔案 | 核心職責 | 接手必看提醒 |
 | --- | --- | --- |
-| `app/__init__.py` | 建立應用、載入 `.env`、初始化 `limiter`、註冊 Blueprint 與錯誤處理 | `limiter` 為模組級單例，測試須呼叫 `app.limiter.reset()`；500 handler 目前對 `/api/*` 回傳純文字（修復進行中） |
-| `app/routes_api.py` | `/api/*` 驗證、速率限制、呼叫 Gemini 與錯誤對應 | 一律使用絕對匯入；`/api/*` 共享限流與非 dict JSON 防護已於 `fix/review-highs` 分支修復中 |
+| `app/__init__.py` | 建立應用、載入 `.env`、初始化 `limiter`、註冊 Blueprint 與錯誤處理 | `limiter` 為模組級單例，測試須呼叫 `app.limiter.reset()`；500 handler 對 `/api/*` 已回傳 JSON |
+| `app/routes_api.py` | `/api/*` 驗證、速率限制、呼叫 Gemini 與錯誤對應 | 一律使用絕對匯入；共享限流、非 dict JSON 防護、aspects 白名單已修復 |
 | `app/services/gemini_client.py` | 封裝 `google-genai` SDK | API 金鑰由 SDK 自動讀取 `GEMINI_API_KEY`；目前每次請求重建 `genai.Client()` 且無 timeout |
-| `app/services/review_logic.py` | 提示詞組裝與輸出解析 | `build_*_prompt` 線上使用中；`parse_*_output` 尚未接入 API |
-| `app/static/js/main.js` | 表單送出與結果渲染 | 禁止改用 `innerHTML`；目前缺少按鈕停用防連點與 `fetch` 逾時 |
+| `app/services/review_logic.py` | 提示詞組裝與輸出解析 | `build_*_prompt` 線上使用中（圍欄已防逃逸）；`parse_*_output` 尚未接入 API |
+| `app/static/js/main.js` | 表單送出與結果渲染 | 禁止改用 `innerHTML`；已加入防連點與 120 秒 `fetch` 逾時（`C-8`） |
 | `tests/conftest.py` | 提供 `app` / `client` fixture | `create_app()` 會執行 `load_dotenv()`，撰寫新測試時務必 mock `GeminiClient` 或 `delenv("GEMINI_API_KEY")` 避免打到真實 API |
 
 ---
@@ -236,18 +236,19 @@ flowchart LR
 
 ### P0：高優先安全性與正確性修復（對應 `code_review_report.md`）
 
-**High 項目（修復進行中：`fix/review-highs` 分支）**：
-- [ ] **（修復進行中 — `fix/review-highs`）** 修正 `app/routes_api.py` 的 `@limiter.limit(..., scope="api")` 為 `@limiter.shared_limit("10 per minute", scope="api")`，並補上跨端點共享限流測試（`C-1`）。
-- [ ] **（修復進行中 — `fix/review-highs`）** 在 `_get_json_body()` 檢查 `isinstance(data, dict)`，避免非物件 JSON（如 `[]`）觸發未處理 `AttributeError` 500（`C-2`）。
-- [ ] **（修復進行中 — `fix/review-highs`）** 讓 `/api/*` 的 500、404、405（及 413）錯誤統一回傳 JSON 結構，維持 API 契約一致（`A-1`）。
-- [ ] **（修復進行中 — `fix/review-highs`）** 移除 `run.py` 硬編碼的 `debug=True`，改由環境變數（預設關閉）控制（`S-1`）。
+**High 項目（已修復：`fix/review-highs`，已合併 main）**：
+- [x] **（已修復）** 修正 `app/routes_api.py` 的 `@limiter.limit(..., scope="api")` 為 `@limiter.shared_limit("10 per minute", scope="api")`，並補上跨端點共享限流測試（`C-1`）。
+- [x] **（已修復）** 在 `_get_json_body()` 檢查 `isinstance(data, dict)`，避免非物件 JSON（如 `[]`）觸發未處理 `AttributeError` 500（`C-2`）。
+- [x] **（已修復）** 讓 `/api/*` 的 500、404、405（及 413）錯誤統一回傳 JSON 結構，維持 API 契約一致（`A-1`）。
+- [x] **（已修復）** 移除 `run.py` 硬編碼的 `debug=True`，改由環境變數（預設關閉）控制（`S-1`）。
 
 **其餘應盡速跟進之 Medium 修正**：
-- [ ] 修正 `/api/bugfix` 必填驗證（避免僅傳 `environment` / `context` 繞過檢查）並為合併欄位補上語意標籤（`C-3`）。
-- [ ] 修正 `/api/review` 對非字串或空字串 `level` 靜默降級為 `beginner` 的問題（`C-4`）。
-- [ ] 為 `aspects` 加上白名單與上限、對 Prompt 程式碼圍欄做防逃逸處理，並設定 Flask `MAX_CONTENT_LENGTH`（`S-3`、`S-4`）。
-- [ ] 拆分 `_run_gemini` 的設定錯誤與 SDK 執行期錯誤，不再將原始 `RuntimeError` 字串外洩給用戶端，並補上伺服器例外日誌（`C-6`、`S-2`）。
+- [x] 修正 `/api/bugfix` 必填驗證（避免僅傳 `environment` / `context` 繞過檢查）並為合併欄位補上語意標籤（`C-3`）。
+- [x] 修正 `/api/review` 對非字串或空字串 `level` 靜默降級為 `beginner` 的問題（`C-4`）。
+- [x] 為 `aspects` 加上白名單與上限、對 Prompt 程式碼圍欄做防逃逸處理，並設定 Flask `MAX_CONTENT_LENGTH`（`S-3`、`S-4`）。
+- [x] 拆分 `_run_gemini` 的設定錯誤與 SDK 執行期錯誤，不再將原始 `RuntimeError` 字串外洩給用戶端，並補上伺服器例外日誌（`C-6`、`S-2`）。
 - [ ] 將 `DEFAULT_MODEL` 改為動態讀取函式以解決匯入時序與空字串問題，並在測試中隔離 `.env` 載入（`C-5`）。
+- [x] 前端防連點與 `fetch` 逾時（`C-8`，Low）已一併修復（`fix/review-mediums`）。
 
 ### P1：測試自動化與覆蓋率補強
 - [ ] **E2E 測試自動化**：將目前以 `playwright-cli` 手動執行的瀏覽器驗證正式化為 Playwright 自動化測試（可搭配 mock Gemini 後端於 CI 執行），涵蓋首頁導覽、審查／診斷送出流程、錯誤顯示與 XSS 純文字渲染驗證。

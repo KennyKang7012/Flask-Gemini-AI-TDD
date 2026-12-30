@@ -138,7 +138,8 @@ def test_review_api_without_key_returns_500(client, monkeypatch):
     body = res.get_json()
     assert body["success"] is False
     assert body["error"]["code"] == "INTERNAL_SERVER_ERROR"
-    assert "GEMINI_API_KEY" in body["error"]["message"]
+    # S-2 修復：對外訊息通用化，不得暴露內部環境變數名稱
+    assert body["error"]["message"] == "伺服器內部設定異常，請稍後再試。"
 
 
 def test_review_api_gemini_failure_returns_503(client, monkeypatch):
@@ -237,3 +238,110 @@ def test_api_405_returns_json(client):
     assert res.status_code == 405
     body = res.get_json()
     assert body["error"]["code"] == "METHOD_NOT_ALLOWED"
+
+
+# ---------- S-3：aspects 白名單 ----------
+
+
+def test_review_api_rejects_unknown_aspect_element(client):
+    res = client.post("/api/review", json={"code": "x", "aspects": ["security", "unknown"]})
+    assert res.status_code == 400
+    assert res.get_json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_review_api_rejects_unknown_aspect_key(client):
+    res = client.post(
+        "/api/review", json={"code": "x", "aspects": {"security": True, "foo": True}}
+    )
+    assert res.status_code == 400
+    assert res.get_json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_review_api_rejects_non_string_aspect_element(client):
+    res = client.post("/api/review", json={"code": "x", "aspects": [123]})
+    assert res.status_code == 400
+    assert res.get_json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+# ---------- S-4：請求體大小上限 ----------
+
+
+def test_api_rejects_oversized_body(client):
+    res = client.post("/api/review", json={"code": "x" * (1024 * 1024)})
+    assert res.status_code == 413
+    body = res.get_json()
+    assert body["success"] is False
+    assert body["error"]["code"] == "PAYLOAD_TOO_LARGE"
+
+
+# ---------- C-3：bugfix 必填驗證與欄位整合標籤 ----------
+
+
+def test_bugfix_api_rejects_environment_only(client):
+    """僅送 environment/context 不得繞過必填驗證（C-3）。"""
+    res = client.post(
+        "/api/bugfix", json={"code": "x=1", "environment": "Python 3.11"}
+    )
+    assert res.status_code == 400
+    assert res.get_json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_bugfix_api_rejects_context_only(client):
+    res = client.post("/api/bugfix", json={"code": "x=1", "context": "背景說明"})
+    assert res.status_code == 400
+    assert res.get_json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_bugfix_prompt_labels_sections(client, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    calls = {}
+
+    def fake_generate(self, prompt):
+        calls["prompt"] = prompt
+        return "ok"
+
+    monkeypatch.setattr(GeminiClient, "generate", fake_generate)
+    res = client.post(
+        "/api/bugfix",
+        json={
+            "code": "print(1 / 0)",
+            "symptoms": "執行時出現除零例外",
+            "environment": "Python 3.11",
+        },
+    )
+    assert res.status_code == 200
+    p = calls["prompt"]
+    # 欄位須帶語意標籤，避免環境資訊被誤判為錯誤內容
+    assert "症狀" in p
+    assert "執行環境" in p
+    assert "執行時出現除零例外" in p
+    assert "Python 3.11" in p
+
+
+# ---------- C-4：level 嚴格驗證 ----------
+
+
+def test_review_api_rejects_numeric_level(client):
+    res = client.post("/api/review", json={"code": "x", "level": 123})
+    assert res.status_code == 400
+    assert res.get_json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_review_api_rejects_empty_level(client):
+    res = client.post("/api/review", json={"code": "x", "level": ""})
+    assert res.status_code == 400
+    assert res.get_json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_review_api_defaults_level_when_absent(client, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    calls = {}
+
+    def fake_generate(self, prompt):
+        calls["prompt"] = prompt
+        return "ok"
+
+    monkeypatch.setattr(GeminiClient, "generate", fake_generate)
+    res = client.post("/api/review", json={"code": "x=1"})
+    assert res.status_code == 200
+    assert "beginner" in calls["prompt"]

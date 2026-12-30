@@ -14,12 +14,17 @@ Phase 7（design_zh.md §5/§11/§14/§15）：
 - 失敗：{"success": False, "error": {"code": ..., "message": ...}}
 """
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, current_app, jsonify, request
 
 from app import limiter
 from app.domain.models import BugfixRequest, ReviewRequest
-from app.services.gemini_client import DEFAULT_MODEL, GeminiClient
+from app.services.gemini_client import (
+    DEFAULT_MODEL,
+    GeminiClient,
+    GeminiConfigError,
+)
 from app.services.review_logic import (
+    VALID_ASPECTS,
     build_bugfix_prompt,
     build_review_prompt,
 )
@@ -70,24 +75,24 @@ def _extract_str(data, key):
     return value.strip()
 
 
-def _compose_error_message(data):
-    """把 bugfix 的多個輸入欄位整合為 error_message（§5.2）。"""
-    parts = []
-    for key in ("symptoms", "error_message", "environment", "context"):
-        text = _extract_str(data, key)
-        if text:
-            parts.append(text)
-    return "\n".join(parts)
-
-
 def _run_gemini(prompt):
-    """呼叫 Gemini。RuntimeError（環境設定）歸 500；其餘歸 AI 服務錯誤 503。"""
+    """呼叫 Gemini。
+
+    C-6/S-2 修復：拆分「環境設定錯誤」與「SDK 呼叫錯誤」，兩者皆記錄日誌；
+    對外僅回通用訊息，不把內部細節（如環境變數名稱）帶進 API 回應。
+    """
     try:
-        return GeminiClient().generate(prompt)
-    except RuntimeError as e:
-        # 例：未設定 GEMINI_API_KEY → 系統設定錯誤
-        raise InternalConfigError(str(e))
+        client = GeminiClient()
+    except GeminiConfigError as e:
+        current_app.logger.error("Gemini 設定錯誤：%s", e)
+        raise InternalConfigError()
     except Exception:
+        current_app.logger.exception("Gemini 客戶端初始化失敗")
+        raise AiServiceError()
+    try:
+        return client.generate(prompt)
+    except Exception:
+        current_app.logger.exception("Gemini 呼叫失敗")
         raise AiServiceError()
 
 
@@ -96,9 +101,7 @@ class AiServiceError(Exception):
 
 
 class InternalConfigError(Exception):
-    def __init__(self, detail):
-        super().__init__(detail)
-        self.detail = detail
+    pass
 
 
 @api.get("/health")
@@ -137,10 +140,6 @@ def review_api():
         )
 
     code = _extract_str(data, "code")
-    level = _extract_str(data, "level") or "beginner"
-    aspects = data.get("aspects")
-    if aspects is None:
-        aspects = {"best_practices": True}
 
     # 分層驗證第 2 步：領域驗證（必填、長度、列舉、面向格式）
     if not code:
@@ -149,14 +148,34 @@ def review_api():
         return _error(
             f"程式碼長度超出上限（{MAX_INPUT_CHARS} 字）。", "VALIDATION_ERROR", 400
         )
-    if level not in VALID_LEVELS:
+
+    # C-4 修復：區分「未提供（預設 beginner）」與「提供了無效值（明確拒絕）」
+    raw_level = data.get("level")
+    if raw_level is None:
+        level = "beginner"
+    elif isinstance(raw_level, str) and raw_level.strip() in VALID_LEVELS:
+        level = raw_level.strip()
+    else:
         return _error(
             "level 必須為 beginner / intermediate / advanced。",
             "VALIDATION_ERROR",
             400,
         )
-    if not isinstance(aspects, (dict, list)):
+
+    # S-3 修復：aspects 限縮為白名單，阻擋任意字串注入 Prompt
+    aspects = data.get("aspects")
+    if aspects is None:
+        aspects = {"best_practices": True}
+    if isinstance(aspects, dict):
+        selected = list(aspects.keys())
+    elif isinstance(aspects, list):
+        selected = list(aspects)
+    else:
         return _error("aspects 必須為陣列或物件格式。", "VALIDATION_ERROR", 400)
+    if not all(isinstance(k, str) for k in selected) or any(
+        k not in VALID_ASPECTS for k in selected
+    ):
+        return _error("aspects 含未定義或格式錯誤的面向。", "VALIDATION_ERROR", 400)
 
     try:
         req = ReviewRequest(
@@ -164,8 +183,10 @@ def review_api():
         )
         prompt = build_review_prompt(req)
         raw = _run_gemini(prompt)
-    except InternalConfigError as e:
-        return _error(e.detail, "INTERNAL_SERVER_ERROR", 500)
+    except InternalConfigError:
+        return _error(
+            "伺服器內部設定異常，請稍後再試。", "INTERNAL_SERVER_ERROR", 500
+        )
     except AiServiceError:
         return _error("AI 分析服務發生問題，請稍後再試。", "AI_SERVICE_ERROR", 503)
 
@@ -184,7 +205,10 @@ def bugfix_api():
         )
 
     code = _extract_str(data, "code")
-    error_message = _compose_error_message(data)
+    symptoms = _extract_str(data, "symptoms")
+    error_message = _extract_str(data, "error_message")
+    environment = _extract_str(data, "environment")
+    context = _extract_str(data, "context")
 
     if not code:
         return _error("code 為必填欄位。", "VALIDATION_ERROR", 400)
@@ -192,21 +216,37 @@ def bugfix_api():
         return _error(
             f"程式碼長度超出上限（{MAX_INPUT_CHARS} 字）。", "VALIDATION_ERROR", 400
         )
-    if not error_message:
+
+    # C-3 修復：明確要求 symptoms 或 error_message，environment/context 不得替代
+    if not symptoms and not error_message:
         return _error(
             "symptoms 或 error_message 至少需提供一項。", "VALIDATION_ERROR", 400
         )
-    if len(error_message) > MAX_INPUT_CHARS:
+
+    # 帶語意標籤組裝，避免環境資訊被誤判為錯誤內容（C-3 第二點）
+    sections = []
+    if symptoms:
+        sections.append(f"症狀（Symptoms）：\n{symptoms}")
+    if error_message:
+        sections.append(f"錯誤訊息（Error message）：\n{error_message}")
+    if environment:
+        sections.append(f"執行環境（Environment）：\n{environment}")
+    if context:
+        sections.append(f"補充資訊（Context）：\n{context}")
+    composed = "\n\n".join(sections)
+    if len(composed) > MAX_INPUT_CHARS:
         return _error(
             f"錯誤訊息長度超出上限（{MAX_INPUT_CHARS} 字）。", "VALIDATION_ERROR", 400
         )
 
     try:
-        req = BugfixRequest(code=code, error_message=error_message)
+        req = BugfixRequest(code=code, error_message=composed)
         prompt = build_bugfix_prompt(req)
         raw = _run_gemini(prompt)
-    except InternalConfigError as e:
-        return _error(e.detail, "INTERNAL_SERVER_ERROR", 500)
+    except InternalConfigError:
+        return _error(
+            "伺服器內部設定異常，請稍後再試。", "INTERNAL_SERVER_ERROR", 500
+        )
     except AiServiceError:
         return _error("AI 分析服務發生問題，請稍後再試。", "AI_SERVICE_ERROR", 503)
 
