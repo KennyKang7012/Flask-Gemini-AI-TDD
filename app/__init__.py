@@ -7,10 +7,11 @@
 - 基本錯誤處理（500 保底）
 """
 
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 from dotenv import load_dotenv
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
+from werkzeug.exceptions import HTTPException
 
 # 速率限制器：/api/* 的額度在各自端點以 shared_limit(scope="api") 計算，
 # 避免一般畫面瀏覽也佔用 API 額度（design_zh.md §15）。
@@ -38,9 +39,41 @@ def create_app():
             }
         ), 429
 
+    @app.errorhandler(HTTPException)
+    def handle_http_exception(e):
+        # A-1 修復：/api/* 一律回傳統一 JSON 錯誤格式；
+        # 其他路徑（畫面路由）保留 Flask 預設 HTML 錯誤頁。
+        if request.path.startswith("/api/"):
+            code_map = {
+                404: "NOT_FOUND",
+                405: "METHOD_NOT_ALLOWED",
+                413: "PAYLOAD_TOO_LARGE",
+            }
+            return jsonify(
+                {
+                    "success": False,
+                    "error": {
+                        "code": code_map.get(e.code, "HTTP_ERROR"),
+                        "message": e.name,
+                    },
+                }
+            ), e.code
+        return e
+
     @app.errorhandler(500)
     def handle_500(e):
         app.logger.exception("Unhandled exception")
+        if request.path.startswith("/api/"):
+            # A-1 修復：API 路徑的未處理例外也回傳 JSON，維持 JSON 契約
+            return jsonify(
+                {
+                    "success": False,
+                    "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "伺服器內部錯誤，請稍後再試。",
+                    },
+                }
+            ), 500
         return "Internal Server Error", 500
 
     # Phase 5.3：畫面路由；Phase 7.1：API 路由

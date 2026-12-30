@@ -19,3 +19,10 @@ def test_pages_render_expected_content(client):
         res = client.get(path)
         html = res.get_data(as_text=True)
         assert keyword in html, f"GET {path} 的 HTML 應包含「{keyword}」"
+
+
+def test_web_404_stays_html(client):
+    """A-1 修復驗證：非 /api/ 路徑的 404 維持 Flask 預設 HTML 頁。"""
+    res = client.get("/no-such-page")
+    assert res.status_code == 404
+    assert res.content_type.startswith("text/html")

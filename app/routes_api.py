@@ -26,6 +26,10 @@ from app.services.review_logic import (
 
 api = Blueprint("api", __name__)
 
+# C-1 修復：以 shared_limit 讓 /api/* 四個端點共享配額（§15：整體每分鐘 10 次）；
+# limiter.limit(..., scope=...) 在 flask-limiter 3.8 是「每端點各自計數」。
+API_RATE_LIMIT = limiter.shared_limit("10 per minute", scope="api")
+
 MAX_INPUT_CHARS = 20000
 VALID_LEVELS = ("beginner", "intermediate", "advanced")
 
@@ -42,7 +46,12 @@ def _error(message, code, status):
 
 def _get_json_body():
     # 分層驗證第 1 步：JSON 格式與 Content-Type（design_zh.md §5.3）
-    return request.get_json(silent=True)
+    # C-2 修復：必須為 JSON 物件；非物件（陣列/字串/數字）一律以驗證錯誤拒絕，
+    # 避免 data.get 觸發 AttributeError 讓 /api/* 回傳非 JSON 的 500
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return None
+    return data
 
 
 def _normalize_aspects(value):
@@ -93,14 +102,14 @@ class InternalConfigError(Exception):
 
 
 @api.get("/health")
-@limiter.limit("10 per minute", scope="api")
+@API_RATE_LIMIT
 def health_api():
     """健康檢查（§5.4）。"""
     return _success({"status": "ok"}, "服務正常。")
 
 
 @api.get("/info")
-@limiter.limit("10 per minute", scope="api")
+@API_RATE_LIMIT
 def info_api():
     """API 資訊（§5.4）。"""
     return _success(
@@ -119,7 +128,7 @@ def info_api():
 
 
 @api.post("/review")
-@limiter.limit("10 per minute", scope="api")
+@API_RATE_LIMIT
 def review_api():
     data = _get_json_body()
     if data is None:
@@ -166,7 +175,7 @@ def review_api():
 
 
 @api.post("/bugfix")
-@limiter.limit("10 per minute", scope="api")
+@API_RATE_LIMIT
 def bugfix_api():
     data = _get_json_body()
     if data is None:

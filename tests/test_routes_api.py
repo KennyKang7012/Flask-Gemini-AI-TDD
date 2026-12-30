@@ -171,3 +171,69 @@ def test_rate_limit_health_exceeds(client):
     assert body["success"] is False
     assert body["error"]["code"] == "RATE_LIMIT"
     assert body["error"]["message"] == "Too many requests"
+
+
+def test_rate_limit_shared_across_endpoints(client):
+    """C-1 修復驗證：/api/* 額度應跨端點共享（整體每分鐘 10 次，§15）。
+
+    鑑別性設計：4 個端點輪流各請求 6 次（共 24 次，每端點僅 6 次）。
+    - 舊實作（每端點各自 10 次）：任何端點都不會達到 10 次 → 永遠不會 429
+    - 共享實作：第 11 次起觸發 429
+    """
+    endpoints = (
+        "/api/health",
+        "/api/info",
+        "/api/review",  # POST {} 回 400，同樣計入速率額度
+        "/api/bugfix",  # POST {} 回 400，同樣計入速率額度
+    )
+    statuses = []
+    for _ in range(6):
+        for path in endpoints:
+            if path in ("/api/review", "/api/bugfix"):
+                res = client.post(path, json={})
+            else:
+                res = client.get(path)
+            statuses.append(res.status_code)
+
+    assert all(s == 200 or s == 400 for s in statuses[:10]), (
+        "共享額度的前 10 次請求不應觸發 429"
+    )
+    assert statuses[10] == 429, "第 11 次 /api/* 請求解必觸發共享 429"
+
+
+# ---------- JSON 契約（C-2/A-1 修復驗證） ----------
+
+
+def test_api_rejects_non_object_json_array(client):
+    res = client.post("/api/review", json=[])
+    assert res.status_code == 400
+    body = res.get_json()
+    assert body["success"] is False
+    assert body["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_api_rejects_non_object_json_string(client):
+    res = client.post("/api/review", json="abc")
+    assert res.status_code == 400
+    assert res.get_json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_api_rejects_non_object_json_number(client):
+    res = client.post("/api/bugfix", json=123)
+    assert res.status_code == 400
+    assert res.get_json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_api_404_returns_json(client):
+    res = client.get("/api/no-such-endpoint")
+    assert res.status_code == 404
+    body = res.get_json()
+    assert body["success"] is False
+    assert body["error"]["code"] == "NOT_FOUND"
+
+
+def test_api_405_returns_json(client):
+    res = client.get("/api/review")  # review 僅接受 POST
+    assert res.status_code == 405
+    body = res.get_json()
+    assert body["error"]["code"] == "METHOD_NOT_ALLOWED"

@@ -46,12 +46,14 @@ copy .env.example .env   # Windows
 |---|---|---|
 | `GEMINI_API_KEY` | 是 | Gemini API 金鑰（由 SDK 自動讀取） |
 | `GEMINI_MODEL` | 否 | 使用的模型；預設 `gemini-3.5-flash-lite` |
+| `FLASK_DEBUG` | 否 | 設為 `1` 時啟用 debug 與自動重載（預設關閉，避免 Werkzeug 除錯器風險） |
 
 ## 執行
 
 ```powershell
 .venv\Scripts\python.exe run.py
 # 啟動後瀏覽 http://127.0.0.1:5000
+# 開發時需要自動重載：$env:FLASK_DEBUG = "1" 後再執行
 ```
 
 ## 測試與品質（TDD）
