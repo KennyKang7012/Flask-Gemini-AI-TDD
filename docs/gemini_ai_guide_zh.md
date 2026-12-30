@@ -53,7 +53,7 @@ go get google.golang.org/genai
 
 ## 傳送第一個請求
 
-下列範例使用 [`generateContent`](https://ai.google.dev/api/generate-content#method:-models.generatecontent) 方法，透過 Gemini 2.5 Flash 模型向 Gemini API 發送請求。
+下列範例使用 [`generateContent`](https://ai.google.dev/api/generate-content#method:-models.generatecontent) 方法，透過 Gemini 3.5 Flash-Lite 模型向 Gemini API 發送請求。
 
 將 [API 金鑰](https://ai.google.dev/gemini-api/docs/api-key#set-api-env-var)設定為環境變數 `GEMINI_API_KEY` 時，[Gemini API 程式庫](https://ai.google.dev/gemini-api/docs/libraries)在用戶端使用時會自動擷取。否則，在初始化用戶端時需要[以引數方式傳遞 API 金鑰](https://ai.google.dev/gemini-api/docs/api-key#provide-api-key-explicitly)。
 
@@ -66,7 +66,7 @@ from google import genai
 client = genai.Client()
 
 response = client.models.generate_content(
-    model="gemini-2.5-flash", contents="用幾句話解釋 AI 如何運作"
+    model="gemini-3.5-flash-lite", contents="用幾句話解釋 AI 如何運作"
 )
 print(response.text)
 ```
@@ -79,7 +79,7 @@ const ai = new GoogleGenAI({});
 
 async function main() {
   const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash",
+    model: "gemini-3.5-flash-lite",
     contents: "用幾句話解釋 AI 如何運作",
   });
   console.log(response.text);
@@ -108,7 +108,7 @@ func main() {
 
     result, err := client.Models.GenerateContent(
         ctx,
-        "gemini-2.5-flash",
+        "gemini-3.5-flash-lite",
         genai.Text("用幾句話解釋 AI 如何運作"),
         nil,
     )
@@ -132,7 +132,7 @@ public class GenerateTextFromTextInput {
 
     GenerateContentResponse response =
         client.models.generateContent(
-            "gemini-2.5-flash",
+            "gemini-3.5-flash-lite",
             "用幾句話解釋 AI 如何運作",
             null);
 
@@ -142,7 +142,7 @@ public class GenerateTextFromTextInput {
 ```
 
 ```bash
-curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent" \
+curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent" \
   -H "x-goog-api-key: $GEMINI_API_KEY" \
   -H 'Content-Type: application/json' \
   -X POST \
@@ -161,7 +161,7 @@ curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:g
 
 ## 許多程式碼範例預設啟用了「思考」功能
 
-此網站許多程式碼範例都使用 [Gemini 2.5 Flash](https://ai.google.dev/gemini-api/docs/models#gemini-2.5-flash) 模型。此模型預設啟用「思考」功能以提升答案品質。這可能會增加回應時間和 Token 使用量。如果您優先考慮速度或想降低成本，可以如下列範例所示，將思考預算設定為零以停用此功能。如需詳細資訊，請參閱[思考指南](https://ai.google.dev/gemini-api/docs/thinking#set-budget)。
+此網站許多程式碼範例都使用 [Gemini 3.5 Flash-Lite](https://ai.google.dev/gemini-api/docs/models#gemini-3.5-flash-lite) 模型。此模型預設啟用「思考」功能以提升答案品質。這可能會增加回應時間和 Token 使用量。如果您優先考慮速度或想降低成本，可以如下列範例所示，將思考預算設定為零以停用此功能。如需詳細資訊，請參閱[思考指南](https://ai.google.dev/gemini-api/docs/thinking#set-budget)。
 
 ```python
 from google import genai
@@ -170,7 +170,7 @@ from google.genai import types
 client = genai.Client()
 
 response = client.models.generate_content(
-    model="gemini-2.5-flash",
+    model="gemini-3.5-flash-lite",
     contents="用幾句話解釋 AI 如何運作",
     config=types.GenerateContentConfig(
         thinking_config=types.ThinkingConfig(thinking_budget=0) # 停用思考
@@ -186,7 +186,7 @@ const ai = new GoogleGenAI({});
 
 async function main() {
   const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash",
+    model: "gemini-3.5-flash-lite",
     contents: "用幾句話解釋 AI 如何運作",
     config: {
       thinkingConfig: {
@@ -220,7 +220,7 @@ func main() {
 
   result, _ := client.Models.GenerateContent(
       ctx,
-      "gemini-2.5-flash",
+      "gemini-3.5-flash-lite",
       genai.Text("用幾句話解釋 AI 如何運作"),
       &genai.GenerateContentConfig{
         ThinkingConfig: &genai.ThinkingConfig{
@@ -234,7 +234,7 @@ func main() {
 ```
 
 ```bash
-curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent" \
+curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent" \
   -H "x-goog-api-key: $GEMINI_API_KEY" \
   -H 'Content-Type: application/json' \
   -X POST \
@@ -282,7 +282,7 @@ from google import genai
 client = genai.Client()
 
 response = client.models.generate_content(
-    model="gemini-2.5-flash",
+    model="gemini-3.5-flash-lite",
     contents="AI 如何運作？"
 )
 print(response.text)
@@ -295,7 +295,7 @@ const ai = new GoogleGenAI({});
 
 async function main() {
   const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash",
+    model: "gemini-3.5-flash-lite",
     contents: "AI 如何運作？",
   });
   console.log(response.text);
@@ -324,7 +324,7 @@ func main() {
 
   result, _ := client.Models.GenerateContent(
       ctx,
-      "gemini-2.5-flash",
+      "gemini-3.5-flash-lite",
       genai.Text("AI 如何運作？"),
       nil,
   )
@@ -334,7 +334,7 @@ func main() {
 ```
 
 ```bash
-curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent" \
+curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent" \
   -H "x-goog-api-key: $GEMINI_API_KEY" \
   -H 'Content-Type: application/json' \
   -X POST \
@@ -351,11 +351,11 @@ curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:g
   }'
 ```
 
-## Gemini 2.5 的思考功能
+## Gemini 的思考功能
 
-2.5 Flash 和 Pro 模型預設啟用「思考」功能以提升品質。這可能導致執行時間更長和 Token 使用量增加。
+Flash 和 Pro 模型預設啟用「思考」功能以提升品質。這可能導致執行時間更長和 Token 使用量增加。
 
-使用 2.5 Flash 時，您可以將思考預算設定為零來停用思考功能。
+使用對應的 Flash 模型時，您可以將思考預算設定為零來停用思考功能。
 
 如需詳細資訊，請參閱[思考指南](https://ai.google.dev/gemini-api/docs/thinking#set-budget)。
 
@@ -366,7 +366,7 @@ from google.genai import types
 client = genai.Client()
 
 response = client.models.generate_content(
-    model="gemini-2.5-flash",
+    model="gemini-3.5-flash-lite",
     contents="AI 如何運作？",
     config=types.GenerateContentConfig(
         thinking_config=types.ThinkingConfig(thinking_budget=0) # 停用思考
@@ -382,7 +382,7 @@ const ai = new GoogleGenAI({});
 
 async function main() {
   const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash",
+    model: "gemini-3.5-flash-lite",
     contents: "AI 如何運作？",
     config: {
       thinkingConfig: {
@@ -416,7 +416,7 @@ func main() {
 
   result, _ := client.Models.GenerateContent(
       ctx,
-      "gemini-2.5-flash",
+      "gemini-3.5-flash-lite",
       genai.Text("AI 如何運作？"),
       &genai.GenerateContentConfig{
         ThinkingConfig: &genai.ThinkingConfig{
@@ -430,7 +430,7 @@ func main() {
 ```
 
 ```bash
-curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent" \
+curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent" \
   -H "x-goog-api-key: $GEMINI_API_KEY" \
   -H 'Content-Type: application/json' \
   -X POST \
@@ -463,7 +463,7 @@ from google.genai import types
 client = genai.Client()
 
 response = client.models.generate_content(
-    model="gemini-2.5-flash",
+    model="gemini-3.5-flash-lite",
     config=types.GenerateContentConfig(
         system_instruction="你是一隻貓。你的名字是 Neko。"),
     contents="你好"
@@ -479,7 +479,7 @@ const ai = new GoogleGenAI({});
 
 async function main() {
   const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash",
+    model: "gemini-3.5-flash-lite",
     contents: "你好",
     config: {
       systemInstruction: "你是一隻貓。你的名字是 Neko。",
@@ -515,7 +515,7 @@ func main() {
 
   result, _ := client.Models.GenerateContent(
       ctx,
-      "gemini-2.5-flash",
+      "gemini-3.5-flash-lite",
       genai.Text("你好"),
       config,
   )
@@ -525,7 +525,7 @@ func main() {
 ```
 
 ```bash
-curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent" \
+curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent" \
   -H "x-goog-api-key: $GEMINI_API_KEY" \
   -H 'Content-Type: application/json' \
   -d '{
@@ -557,7 +557,7 @@ from google.genai import types
 client = genai.Client()
 
 response = client.models.generate_content(
-    model="gemini-2.5-flash",
+    model="gemini-3.5-flash-lite",
     contents=["解釋 AI 如何運作"],
     config=types.GenerateContentConfig(
         temperature=0.1
@@ -573,7 +573,7 @@ const ai = new GoogleGenAI({});
 
 async function main() {
   const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash",
+    model: "gemini-3.5-flash-lite",
     contents: "解釋 AI 如何運作",
     config: {
       temperature: 0.1,
@@ -616,7 +616,7 @@ func main() {
 
   result, _ := client.Models.GenerateContent(
     ctx,
-    "gemini-2.5-flash",
+    "gemini-3.5-flash-lite",
     genai.Text("燕子的平均大小是多少？"),
     config,
   )
@@ -626,7 +626,7 @@ func main() {
 ```
 
 ```bash
-curl https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent \
+curl https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent \
   -H "x-goog-api-key: $GEMINI_API_KEY" \
   -H 'Content-Type: application/json' \
   -X POST \
@@ -665,7 +665,7 @@ client = genai.Client()
 
 image = Image.open("/path/to/organ.png")
 response = client.models.generate_content(
-    model="gemini-2.5-flash",
+    model="gemini-3.5-flash-lite",
     contents=[image, "告訴我這個樂器的資訊"]
 )
 print(response.text)
@@ -685,7 +685,7 @@ async function main() {
     file: "/path/to/organ.png",
   });
   const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash",
+    model: "gemini-3.5-flash-lite",
     contents: [
       createUserContent([
         "告訴我這個樂器的資訊",
@@ -736,7 +736,7 @@ func main() {
 
   result, _ := client.Models.GenerateContent(
       ctx,
-      "gemini-2.5-flash",
+      "gemini-3.5-flash-lite",
       contents,
       nil,
   )
@@ -775,7 +775,7 @@ cat > "$TEMP_JSON" << EOF
 }
 EOF
 
-curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent" \
+curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent" \
   -H "x-goog-api-key: $GEMINI_API_KEY" \
   -H 'Content-Type: application/json' \
   -X POST \
@@ -800,7 +800,7 @@ function main() {
     ],
   };
 
-  const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+  const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
   const options = {
     method: 'POST',
     contentType: 'application/json',
@@ -840,7 +840,7 @@ from google import genai
 client = genai.Client()
 
 response = client.models.generate_content_stream(
-    model="gemini-2.5-flash",
+    model="gemini-3.5-flash-lite",
     contents=["解釋 AI 如何運作"]
 )
 for chunk in response:
@@ -854,7 +854,7 @@ const ai = new GoogleGenAI({});
 
 async function main() {
   const response = await ai.models.generateContentStream({
-    model: "gemini-2.5-flash",
+    model: "gemini-3.5-flash-lite",
     contents: "解釋 AI 如何運作",
   });
 
@@ -886,7 +886,7 @@ func main() {
 
   stream := client.Models.GenerateContentStream(
       ctx,
-      "gemini-2.5-flash",
+      "gemini-3.5-flash-lite",
       genai.Text("寫一個關於魔法背包的故事。"),
       nil,
   )
@@ -899,7 +899,7 @@ func main() {
 ```
 
 ```bash
-curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse" \
+curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse" \
   -H "x-goog-api-key: $GEMINI_API_KEY" \
   -H 'Content-Type: application/json' \
   --no-buffer \
@@ -924,7 +924,7 @@ Google SDK 提供將多個提示和回應收集到聊天中的功能。這使得
 from google import genai
 
 client = genai.Client()
-chat = client.chats.create(model="gemini-2.5-flash")
+chat = client.chats.create(model="gemini-3.5-flash-lite")
 
 response = chat.send_message("我家裡有 2 隻狗。")
 print(response.text)
@@ -944,7 +944,7 @@ const ai = new GoogleGenAI({});
 
 async function main() {
   const chat = ai.chats.create({
-    model: "gemini-2.5-flash",
+    model: "gemini-3.5-flash-lite",
     history: [
       {
         role: "user",
@@ -994,7 +994,7 @@ func main() {
       genai.NewContentFromText("很高興認識你。你想了解什麼？", genai.RoleModel),
   }
 
-  chat, _ := client.Chats.Create(ctx, "gemini-2.5-flash", nil, history)
+  chat, _ := client.Chats.Create(ctx, "gemini-3.5-flash-lite", nil, history)
   res, _ := chat.SendMessage(ctx, genai.Part{Text: "我家裡有多少隻爪子？"})
 
   if len(res.Candidates) > 0 {
@@ -1004,7 +1004,7 @@ func main() {
 ```
 
 ```bash
-curl https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent \
+curl https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent \
   -H "x-goog-api-key: $GEMINI_API_KEY" \
   -H 'Content-Type: application/json' \
   -X POST \
@@ -1066,7 +1066,7 @@ function main() {
     ],
   };
 
-  const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+  const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
   const options = {
     method: 'POST',
     contentType: 'application/json',
@@ -1089,7 +1089,7 @@ function main() {
 from google import genai
 
 client = genai.Client()
-chat = client.chats.create(model="gemini-2.5-flash")
+chat = client.chats.create(model="gemini-3.5-flash-lite")
 
 response = chat.send_message_stream("我家裡有 2 隻狗。")
 for chunk in response:
@@ -1111,7 +1111,7 @@ const ai = new GoogleGenAI({});
 
 async function main() {
   const chat = ai.chats.create({
-    model: "gemini-2.5-flash",
+    model: "gemini-3.5-flash-lite",
     history: [
       {
         role: "user",
@@ -1167,7 +1167,7 @@ func main() {
       genai.NewContentFromText("很高興認識你。你想了解什麼？", genai.RoleModel),
   }
 
-  chat, _ := client.Chats.Create(ctx, "gemini-2.5-flash", nil, history)
+  chat, _ := client.Chats.Create(ctx, "gemini-3.5-flash-lite", nil, history)
   stream := chat.SendMessageStream(ctx, genai.Part{Text: "我家裡有多少隻爪子？"})
 
   for chunk, _ := range stream {
@@ -1178,7 +1178,7 @@ func main() {
 ```
 
 ```bash
-curl https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse \
+curl https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse \
   -H "x-goog-api-key: $GEMINI_API_KEY" \
   -H 'Content-Type: application/json' \
   -X POST \
@@ -1240,7 +1240,7 @@ function main() {
     ],
   };
 
-  const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:streamGenerateContent';
+  const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent';
   const options = {
     method: 'POST',
     contentType: 'application/json',

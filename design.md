@@ -4,7 +4,7 @@
 
 * 画面：トップ（モード選択）／コードレビュー／バグ診断（Bootstrapで最小UI）
 * サーバ：Flask（Jinja2テンプレート）
-* AI：Gemini（google-genai公式SDK、モデル`gemini-2.5-flash`）
+* AI：Gemini（google-genai公式SDK、モデル`gemini-3.5-flash-lite`）
 * 必須機能：
 
   1. コードレビュー（レベル：初心者/中級/上級、観点トグル）
@@ -374,7 +374,7 @@ import os
 from google import genai
 from google.genai import types
 
-DEFAULT_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+DEFAULT_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
 class GeminiClient:
     def __init__(self, model: str | None = None):

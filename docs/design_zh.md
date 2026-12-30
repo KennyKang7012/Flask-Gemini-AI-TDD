@@ -4,7 +4,7 @@
 
 * 畫面：首頁（模式選擇）／程式碼審查／錯誤診斷（使用 Bootstrap 最小化 UI）
 * 伺服器：Flask（Jinja2 模板）
-* AI：Gemini（google-genai 官方 SDK，模型 `gemini-2.5-flash`）
+* AI：Gemini（google-genai 官方 SDK，模型 `gemini-3.5-flash-lite`）
 * 必備功能：
   1. 程式碼審查（等級：初學者/中級/進階，面向切換）
   2. 錯誤修復支援（問題點/修復步驟/修復程式碼/預防措施）
@@ -372,7 +372,7 @@ import os
 from google import genai
 from google.genai import types
 
-DEFAULT_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+DEFAULT_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
 class GeminiClient:
     def __init__(self, model: str | None = None):
