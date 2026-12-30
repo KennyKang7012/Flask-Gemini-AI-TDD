@@ -1,13 +1,13 @@
-# 自動化代碼審查應用 設計書（MVP・僅限本地・TDD）
+# 自動化程式碼審查應用 設計書（MVP・僅限本地・TDD）
 
 ## 1. 目標
 
-* 畫面：首頁（模式選擇）／代碼審查／錯誤診斷（使用 Bootstrap 最小化 UI）
+* 畫面：首頁（模式選擇）／程式碼審查／錯誤診斷（使用 Bootstrap 最小化 UI）
 * 伺服器：Flask（Jinja2 模板）
 * AI：Gemini（google-genai 官方 SDK，模型 `gemini-2.5-flash`）
 * 必備功能：
-  1. 代碼審查（等級：初學者/中級/進階，面向切換）
-  2. 錯誤修復支援（問題點/修復步驟/修復代碼/預防措施）
+  1. 程式碼審查（等級：初學者/中級/進階，面向切換）
+  2. 錯誤修復支援（問題點/修復步驟/修復程式碼/預防措施）
   3. 結果的易讀顯示
   4. API 金鑰管理（`GEMINI_API_KEY` 環境變數）
   5. 基本錯誤處理
@@ -66,13 +66,13 @@ project_root/
 │  ├─ routes_api.py          # API 路由（/api/*）
 │  ├─ services/
 │  │   ├─ gemini_client.py   # Gemini SDK 呼叫
-│  │   └─ review_logic.py    # 提示詞生成/輸出解析（純粹函數）
+│  │   └─ review_logic.py    # 提示詞生成/輸出解析（純函式）
 │  ├─ domain/
 │  │   └─ models.py          # dataclass 輸入輸出模型
 │  ├─ templates/
 │  │   ├─ base.html
 │  │   ├─ index.html         # 首頁
-│  │   ├─ review.html        # 代碼審查畫面
+│  │   ├─ review.html        # 程式碼審查畫面
 │  │   └─ bugfix.html        # 錯誤診斷畫面
 │  └─ static/
 │      ├─ css/style.css
@@ -97,8 +97,8 @@ project_root/
 * 配色方案盡可能將需求顏色覆寫至 Bootstrap（style.css）。
   * 主色：#4A90E2、強調（成功）：#5CB85C、錯誤：#D9534F
 * 首頁：中央卡片包含 2 個按鈕（審查／錯誤診斷）
-* 審查：代碼區域、單選（等級）、開關（面向）→「執行審查」
-* 錯誤診斷：左（代碼・錯誤訊息）／右（結果卡片）→「分析問題」
+* 審查：程式碼區域、單選（等級）、開關（面向）→「執行審查」
+* 錯誤診斷：左（程式碼・錯誤訊息）／右（結果卡片）→「分析問題」
 * 載入中：遮罩＋旋轉圖示（Bootstrap spinner）
 * 警示：使用 `alert-danger` / `alert-success`
 
@@ -146,7 +146,7 @@ project_root/
     "raw_response": "來自 Gemini API 的原始回應（直接顯示）",
     "review_text": "為了相容性的別名（內容與 raw_response 相同）"
   },
-  "message": "代碼審查已完成。"
+  "message": "程式碼審查已完成。"
 }
 ```
 
@@ -156,13 +156,13 @@ project_root/
   "success": false,
   "error": {
     "code": "ERROR_CODE",
-    "message": "中文錯誤訊息"
+    "message": "日文錯誤訊息"
   }
 }
 ```
 
 **⚠️ 前端實作注意事項:**
-- 存取成功數據: `result.data.raw_response` 或 `result.data.review_text`
+- 存取成功資料: `result.data.raw_response` 或 `result.data.review_text`
 - 存取錯誤訊息: `result.error.message`
 - **❌ 錯誤**: `result.raw_response` （直接存取）
 - **✅ 正確**: `result.data.raw_response` （嵌套結構）
@@ -198,7 +198,7 @@ project_root/
 ```
 
 **⚠️ 前端實作注意事項:**
-- 存取成功數據: `result.data.raw_response` 或 `result.data.bugfix_text`
+- 存取成功資料: `result.data.raw_response` 或 `result.data.bugfix_text`
 - **❌ 錯誤**: `result.raw_response` （直接存取）
 - **✅ 正確**: `result.data.raw_response` （嵌套結構）
 
@@ -214,7 +214,7 @@ project_root/
 
 #### 分層錯誤處理
 1. **JSON 驗證**: Content-Type、JSON 格式、必填欄位
-2. **領域驗證**: 代碼長度限制、等級選擇、面向選擇
+2. **領域驗證**: 程式碼長度限制、等級選擇、面向選擇
 3. **AI 呼叫錯誤**: Gemini API 連線問題、回應解析錯誤
 4. **系統錯誤**: 預期之外的例外
 
@@ -224,7 +224,7 @@ project_root/
   "success": false,
   "error": {
     "code": "VALIDATION_ERROR" | "RATE_LIMIT_EXCEEDED" | "AI_SERVICE_ERROR" | "INTERNAL_SERVER_ERROR",
-    "message": "中文錯誤訊息"
+    "message": "日文錯誤訊息"
   }
 }
 ```
@@ -288,7 +288,7 @@ class BugfixResult:
 
 ## 7. 邏輯層（`app/services/review_logic.py`）
 
-* 提示詞生成與輸出解析採用**純粹函數**，以便於測試。
+* 提示詞生成與輸出解析採用**純函式**，以便於測試。
 
 ```python
 from app.domain.models import (
@@ -306,10 +306,10 @@ def build_review_prompt(req: ReviewRequest) -> str:
     selected = [k for k, v in req.aspects.items() if v]
     aspects_str = ", ".join(selected) if selected else "best_practices"
     return f"""
-您是一位資深代碼審查員。
+您是一位資深程式碼審查員。
 審查等級: {req.level}（{LEVEL_TEXT.get(req.level, '')}）
 面向: {aspects_str}
-對象代碼:
+對象程式碼:
 ```
 
 {req.code}
@@ -318,7 +318,7 @@ def build_review_prompt(req: ReviewRequest) -> str:
 輸出格式:
 1) 整體所見（1〜2 句）
 2) 指出事項（含面向的項目符號）
-3) 改善建議（如有需要請提供代碼範例）
+3) 改善建議（如有需要請提供程式碼範例）
 """
 
 def parse_review_output(text: str) -> ReviewResult:
@@ -335,8 +335,8 @@ def parse_review_output(text: str) -> ReviewResult:
 
 def build_bugfix_prompt(req: BugfixRequest) -> str:
     return f"""
-您是一位經驗豐富的除錯員。請分析以下代碼與錯誤。
-代碼:
+您是一位經驗豐富的除錯員。請分析以下程式碼與錯誤。
+程式碼:
 ```
 
 {req.code}
@@ -351,7 +351,7 @@ def build_bugfix_prompt(req: BugfixRequest) -> str:
 輸出格式:
 1) 識別問題點（項目符號：位置/原因/說明）
 2) 修復步驟（逐步進行）
-3) 修復後的代碼（代碼塊）
+3) 修復後的程式碼（程式碼區塊）
 4) 預防措施（項目符號）
 """
 
@@ -446,8 +446,8 @@ def bugfix_page():
 
 **🚨 重要實作注意事項（初級工程師必讀）**
 
-### 導入策略
-API 路由必須使用**絕對導入**。相對導入在透過 `run.py` 執行時會導致 `attempted relative import beyond top-level package` 錯誤。
+### 匯入策略
+API 路由必須使用**絕對匯入**。相對匯入在透過 `run.py` 執行時會導致 `attempted relative import beyond top-level package` 錯誤。
 
 ### 回應結構的統一
 **必須**: 所有 API 端點回傳統一的回應結構：
@@ -477,8 +477,8 @@ return jsonify({
 
 ### 動作確認必備步驟
 1. 使用 curl 進行 API 單體測試
-2. **重要**: 在瀏覽器進行實際的表單發送測試
-3. 確認回應結構（開發者工具的 Network 標籤）
+2. **重要**: 在瀏覽器進行實際的表單送出測試
+3. 確認回應結構（開發者工具的 Network 分頁）
 
 ### 實作範例: 正確的回應生成模式
 
@@ -497,7 +497,7 @@ def review_code():
 
         return create_success_response(
             data=result_data,
-            message='代碼審查已完成。'
+            message='程式碼審查已完成。'
         )
     except Exception as e:
         # ✅ 正確的統一錯誤回應
@@ -508,10 +508,10 @@ def review_code():
         )
 ```
 
-**重要**: 使用 `create_success_response()` 與 `create_error_response()` 輔助函數，以保持所有 API 結構統一。
+**重要**: 使用 `create_success_response()` 與 `create_error_response()` 輔助函式，以保持所有 API 結構統一。
 
 ```python
-# ✅ 正確：絕對導入（必須）
+# ✅ 正確：絕對匯入（必須）
 from flask import Blueprint, request, jsonify
 from app.domain.models import ReviewRequest, BugfixRequest
 from app.services.gemini_client import GeminiClient
@@ -520,7 +520,7 @@ from app.services.review_logic import (
     build_bugfix_prompt, parse_bugfix_output
 )
 
-# ❌ 錯誤：相對導入（導致執行時錯誤）
+# ❌ 錯誤：相對匯入（導致執行時錯誤）
 # from ..domain.models import ReviewRequest, BugfixRequest
 # from ..services.gemini_client import GeminiClient
 
@@ -587,7 +587,7 @@ def bugfix_api():
 ## 12. 模板骨架
 
 * `base.html`：Bootstrap5 CDN、共通導覽、容器、讀取 `main.js`
-* `index.html`：中央卡片＋2 個按鈕（「代碼審查」「錯誤診斷」）
+* `index.html`：中央卡片＋2 個按鈕（「程式碼審查」「錯誤診斷」）
 * `review.html`：
   * `textarea[name="code"]`
   * 等級（單選：beginner/intermediate/advanced）
@@ -619,11 +619,11 @@ def bugfix_api():
 **🚨 重要: 前端實作模式（初級工程師必讀）**
 
 ### 基本結構
-* 使用 `postJSON(url, body)` 輔助函數進行 `fetch` POST
+* 使用 `postJSON(url, body)` 輔助函式進行 `fetch` POST
 * 發送時顯示載入中（遮罩＋旋轉圖示）
 * 成功時：建構結果卡片並替換
 * 失敗時：透過 `alert-danger` 顯示 `error.message`
-* 基本上使用 **innerText** 而非 innerHTML 以避免 XSS（代碼塊使用 `textContent`）。
+* 基本上使用 **innerText** 而非 innerHTML 以避免 XSS（程式碼區塊使用 `textContent`）。
 
 ### ⚠️ API 回應處理的正確模式
 
@@ -654,28 +654,28 @@ const errorMessage = result.error?.message || result.message || '發生錯誤。
 
 **問題案例**: 錯誤診斷頁面發生「無法取得錯誤診斷結果」錯誤
 
-**原因**: 階段性實作中的虛擬代碼殘留，實際 API 整合未完成
+**原因**: 階段性實作中的預留程式碼殘留，實際 API 整合未完成
 
 **對策模式**:
-1. **徹底完成實作**: 務必刪除虛擬回應或 `simulateApiCall()` 等臨時代碼
+1. **徹底完成實作**: 務必刪除虛擬回應或 `simulateApiCall()` 等臨時程式碼
 2. **統一的 API 整合**: 所有頁面使用相同的回應處理模式
 3. **階段完成確認**: 每個階段完成時進行全功能動作確認
-4. **殘留代碼檢查**: 確認是否有被註解掉的 API 呼叫
+4. **殘留程式碼檢查**: 確認是否有被註解掉的 API 呼叫
 
 **實作完成判定基準**:
 - ✅ 已實作實際的 API 呼叫（`postJSON('/api/endpoint', data)`）
 - ✅ 回應處理已統一（`result.data?.raw_response`）
-- ✅ 虛擬代碼已完全刪除
-- ✅ 已在瀏覽器完成端到端 (E2E) 動作確認
+- ✅ 預留程式碼已完全刪除
+- ✅ 已在瀏覽器完成端對端 (E2E) 動作確認
 
 ---
 
 ## 14. 驗證/安全性
 
 * 伺服器端必填檢查（空字串、等級值）
-* 輸入長度上限（例如：代碼與錯誤訊息各約 20,000 字）
+* 輸入長度上限（例如：程式碼與錯誤訊息各約 20,000 字）
 * 顯示時進行轉義（Jinja 預設轉義，JS 使用 textContent）
-* API 金鑰僅在伺服器端使用（不洩露給客戶端）
+* API 金鑰僅在伺服器端使用（不外洩給客戶端）
 
 ---
 
@@ -691,7 +691,7 @@ const errorMessage = result.error?.message || result.message || '發生錯誤。
 ### 進行方式
 
 1. 畫面路由存在測試（GET 200）
-2. API 400 系（驗證）測試
+2. API 4xx 類（驗證）測試
 3. 邏輯單體測試（提示詞生成/解析）
 4. GeminiClient 前提測試（未設定 API 金鑰→例外）
 5. API 整合測試（模擬 GeminiClient.generate）
@@ -818,6 +818,6 @@ if __name__ == "__main__":
 
 ## 18. 編碼規範（要點）
 
-* 函數採單一職責（分離 HTTP、提示詞生成、解析、外部呼叫）
-* 變數/函數使用蛇形命名法 (snake_case)，類別使用帕斯卡命名法 (PascalCase)
-* 註釋以「為什麼」為中心（「做什麼」應在代碼中明確表達）
+* 函式採單一職責（分離 HTTP、提示詞生成、解析、外部呼叫）
+* 變數/函式使用蛇形命名法 (snake_case)，類別使用帕斯卡命名法 (PascalCase)
+* 註解以「為什麼」為中心（「做什麼」應在程式碼中明確表達）

@@ -1,10 +1,10 @@
 # Gemini API 快速入門指南
 
-在此快速入門中，我們將說明如何安裝[相關程式庫](https://ai.google.dev/gemini-api/docs/libraries)，以及如何提出第一個 Gemini API 請求。
+在此快速入門中，我們將說明如何安裝[程式庫](https://ai.google.dev/gemini-api/docs/libraries)，以及如何提出第一個 Gemini API 請求。
 
 ## 開始之前
 
-您需要要有 Gemini API 金鑰。如果您沒有金鑰，可以[在 Google AI Studio 免費取得](https://aistudio.google.com/app/apikey)。
+您需要有 Gemini API 金鑰。如果您沒有金鑰，可以[在 Google AI Studio 免費取得](https://aistudio.google.com/app/apikey)。
 
 ## 安裝 Google GenAI SDK
 
@@ -26,7 +26,7 @@ npm install @google/genai
 go get google.golang.org/genai
 ```
 
-如果使用 Maven，您可以透過在依存項目中新增以下內容，安裝 [google-genai](https://github.com/googleapis/java-genai)：
+如果使用 Maven，您可以透過在相依項目中新增以下內容，安裝 [google-genai](https://github.com/googleapis/java-genai)：
 
 ```
 <dependencies>
@@ -161,7 +161,7 @@ curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:g
 
 ## 許多程式碼範例預設啟用了「思考」功能
 
-此網站許多程式碼範例都使用 [Gemini 2.5 Flash](https://ai.google.dev/gemini-api/docs/models#gemini-2.5-flash) 模型。此模型預設啟用「思考」功能以提升答案質量。這可能會增加回應時間和 Token 使用量。如果您優先考慮速度或想降低成本，可以如下列範例所示，將思考預算設定為零以停用此功能。如需詳細資訊，請參閱[思考指南](https://ai.google.dev/gemini-api/docs/thinking#set-budget)。
+此網站許多程式碼範例都使用 [Gemini 2.5 Flash](https://ai.google.dev/gemini-api/docs/models#gemini-2.5-flash) 模型。此模型預設啟用「思考」功能以提升答案品質。這可能會增加回應時間和 Token 使用量。如果您優先考慮速度或想降低成本，可以如下列範例所示，將思考預算設定為零以停用此功能。如需詳細資訊，請參閱[思考指南](https://ai.google.dev/gemini-api/docs/thinking#set-budget)。
 
 ```python
 from google import genai
@@ -256,7 +256,7 @@ curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:g
   }'
 ```
 
-## 次要步驟
+## 後續步驟
 
 現在您已經建立了第一個 API 請求，請參閱下列展示 Gemini 功能的指南：
 
@@ -266,13 +266,13 @@ curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:g
 - [長上下文](https://ai.google.dev/gemini-api/docs/long-context)
 - [嵌入](https://ai.google.dev/gemini-api/docs/embeddings)
 
-除非另有記載，否則此頁面的內容是依照 [Creative Commons 姓名標示 4.0 授權](https://creativecommons.org/licenses/by/4.0/)提供的。程式碼樣本依照 [Apache 2.0 授權](https://www.apache.org/licenses/LICENSE-2.0)提供的。詳見 [Google Developers 網站政策](https://developers.google.com/site-policies)。Java 是 Oracle 及其關聯公司的註冊商標。
+除非另有記載，否則此頁面的內容是依照 [Creative Commons 姓名標示 4.0 授權](https://creativecommons.org/licenses/by/4.0/)提供的。程式碼範例依照 [Apache 2.0 授權](https://www.apache.org/licenses/LICENSE-2.0)提供的。詳情請參閱 [Google Developers 網站政策](https://developers.google.com/site-policies)。Java 是 Oracle 及其關聯公司的註冊商標。
 
 ---
 
 ## Gemini API 概述
 
-Gemini API 使用 Gemini 模型，能夠從文字、圖像、視訊和音聲等各種輸入產生文字輸出。
+Gemini API 使用 Gemini 模型，能夠從文字、圖像、視訊和音訊等各種輸入產生文字輸出。
 
 以下是接收單一文字輸入的基本範例：
 
@@ -548,7 +548,7 @@ curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:g
   }'
 ```
 
-[`GenerateContentConfig`](https://ai.google.dev/api/generate-content#v1beta.GenerationConfig) 物件也可以用來覆蓋預設的生成參數，例如[溫度](https://ai.google.dev/api/generate-content#v1beta.GenerationConfig)。
+[`GenerateContentConfig`](https://ai.google.dev/api/generate-content#v1beta.GenerationConfig) 物件也可以用來覆寫預設的生成參數，例如[溫度](https://ai.google.dev/api/generate-content#v1beta.GenerationConfig)。
 
 ```python
 from google import genai
@@ -653,9 +653,9 @@ curl https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:ge
 
 如需可配置參數及其說明的完整列表，請參閱 API 參考中的 [`GenerateContentConfig`](https://ai.google.dev/api/generate-content#v1beta.GenerationConfig)。
 
-## 多模式輸入
+## 多模態輸入
 
-Gemini API 支援多模式輸入，因此您可以組合文字和媒體檔案。下列範例展示如何提供影像：
+Gemini API 支援多模態輸入，因此您可以組合文字和媒體檔案。下列範例展示如何提供影像：
 
 ```python
 from PIL import Image
@@ -666,7 +666,7 @@ client = genai.Client()
 image = Image.open("/path/to/organ.png")
 response = client.models.generate_content(
     model="gemini-2.5-flash",
-    contents=[image, "告訴我這個樂器的信息"]
+    contents=[image, "告訴我這個樂器的資訊"]
 )
 print(response.text)
 ```
@@ -688,7 +688,7 @@ async function main() {
     model: "gemini-2.5-flash",
     contents: [
       createUserContent([
-        "告訴我這個樂器的信息",
+        "告訴我這個樂器的資訊",
         createPartFromUri(image.uri, image.mimeType),
       ]),
     ],
@@ -721,7 +721,7 @@ func main() {
   imgData, _ := os.ReadFile(imagePath)
 
   parts := []*genai.Part{
-      genai.NewPartFromText("告訴我這個樂器的信息"),
+      genai.NewPartFromText("告訴我這個樂器的資訊"),
       &genai.Part{
           InlineData: &genai.Blob{
               MIMEType: "image/jpeg",
@@ -746,12 +746,12 @@ func main() {
 ```
 
 ```bash
-# 使用臨時文件來保存 base64 編碼的圖像數據
+# 使用暫存檔來儲存 base64 編碼的圖片資料
 TEMP_B64=$(mktemp)
 trap 'rm -f "$TEMP_B64"' EXIT
 base64 $B64FLAGS $IMG_PATH > "$TEMP_B64"
 
-# 使用臨時文件來保存 JSON 有效負載
+# 使用暫存檔來儲存 JSON 酬載
 TEMP_JSON=$(mktemp)
 trap 'rm -f "$TEMP_JSON"' EXIT
 
@@ -761,7 +761,7 @@ cat > "$TEMP_JSON" << EOF
     {
       "parts": [
         {
-          "text": "告訴我這個樂器的信息"
+          "text": "告訴我這個樂器的資訊"
         },
         {
           "inline_data": {
@@ -794,7 +794,7 @@ function main() {
       {
         parts: [
           { image },
-          { text: '告訴我這個樂器的信息' },
+          { text: '告訴我這個樂器的資訊' },
         ],
       },
     ],
@@ -826,13 +826,13 @@ function getImageData(url) {
 }
 ```
 
-如需提供影像的其他方法和更多進階影像處理，請參閱[影像識別指南](https://ai.google.dev/gemini-api/docs/image-understanding)。此 API 也支援[文件](https://ai.google.dev/gemini-api/docs/document-processing)、[視訊](https://ai.google.dev/gemini-api/docs/video-understanding)和[音聲](https://ai.google.dev/gemini-api/docs/audio)輸入與理解。
+如需提供影像的其他方法和更多進階影像處理，請參閱[影像辨識指南](https://ai.google.dev/gemini-api/docs/image-understanding)。此 API 也支援[文件](https://ai.google.dev/gemini-api/docs/document-processing)、[視訊](https://ai.google.dev/gemini-api/docs/video-understanding)和[音訊](https://ai.google.dev/gemini-api/docs/audio)輸入與理解。
 
 ## 串流回應
 
 依預設，模型只在整個生成過程完成後才傳回回應。
 
-若要獲得更順暢的互動體驗，您可以使用串流功能，在每產生一個 [`GenerateContentResponse`](https://ai.google.dev/api/generate-content#v1beta.GenerateContentResponse) 實例時增量接收。
+若要獲得更順暢的互動體驗，您可以使用串流功能，在每產生一個 [`GenerateContentResponse`](https://ai.google.dev/api/generate-content#v1beta.GenerateContentResponse) 實例時逐段接收。
 
 ```python
 from google import genai
@@ -916,9 +916,9 @@ curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:s
   }'
 ```
 
-## 多轉對話（聊天）
+## 多輪對話（聊天）
 
-Google SDK 提供將多個提示和回應收集到聊天中的功能。這使得追蹤對話的履歷變得容易。
+Google SDK 提供將多個提示和回應收集到聊天中的功能。這使得追蹤對話紀錄變得容易。
 
 ```python
 from google import genai
@@ -1083,7 +1083,7 @@ function main() {
 }
 ```
 
-串流也可以用於多轉對話。
+串流也可以用於多輪對話。
 
 ```python
 from google import genai
@@ -1261,29 +1261,29 @@ function main() {
 
 Gemini 系列的所有模型都支援文字生成。如需有關模型及其功能的詳細資訊，請參閱[模型](https://ai.google.dev/gemini-api/docs/models)頁面。
 
-## 最佳實踐
+## 最佳實務
 
-### 提示提示
+### 提示詞訣竅
 
-對於基本文字生成，通常即使沒有示例、系統指令或特定格式，[零次提示](https://ai.google.dev/gemini-api/docs/prompting-strategies#few-shot)也就足夠了。
+對於基本文字生成，通常即使沒有範例、系統指令或特定格式，[零樣本提示](https://ai.google.dev/gemini-api/docs/prompting-strategies#few-shot)也就足夠了。
 
 如需更自訂的輸出：
 
 - 使用[系統指令](https://ai.google.dev/gemini-api/docs#system-instructions)來引導模型。
-- 提供一些輸入和輸出範例來引導模型。這也稱為少次提示。
+- 提供一些輸入和輸出範例來引導模型。這也稱為少樣本提示。
 
-如需其他提示，請參閱[提示工程指南](https://ai.google.dev/gemini/docs/prompting-strategies)。
+如需其他訣竅，請參閱[提示工程指南](https://ai.google.dev/gemini/docs/prompting-strategies)。
 
 ### 結構化輸出
 
 有時您可能需要結構化輸出，例如 JSON。如需詳細資訊，請參閱[結構化輸出](https://ai.google.dev/gemini-api/docs/structured-output)指南。
 
-## 下一步驟
+## 後續步驟
 
 - 試試 [Gemini API 快速入門 Colab](https://colab.research.google.com/github/google-gemini/cookbook/blob/main/quickstarts/Get_started.ipynb)。
-- 探索 Gemini 的[影像](https://ai.google.dev/gemini-api/docs/image-understanding)、[視訊](https://ai.google.dev/gemini-api/docs/video-understanding)、[音聲](https://ai.google.dev/gemini-api/docs/audio)和[文件理解功能](https://ai.google.dev/gemini-api/docs/document-processing)。
-- 瞭解多模式[檔案提示策略](https://ai.google.dev/gemini-api/docs/files#prompt-guide)。
+- 探索 Gemini 的[影像](https://ai.google.dev/gemini-api/docs/image-understanding)、[視訊](https://ai.google.dev/gemini-api/docs/video-understanding)、[音訊](https://ai.google.dev/gemini-api/docs/audio)和[文件理解功能](https://ai.google.dev/gemini-api/docs/document-processing)。
+- 瞭解多模態[檔案提示策略](https://ai.google.dev/gemini-api/docs/files#prompt-guide)。
 
 ---
 
-除非另有記載，否則此頁面的內容是依照 [Creative Commons 姓名標示 4.0 授權](https://creativecommons.org/licenses/by/4.0/)提供的。程式碼樣本依照 [Apache 2.0 授權](https://www.apache.org/licenses/LICENSE-2.0)提供的。詳見 [Google Developers 網站政策](https://developers.google.com/site-policies)。Java 是 Oracle 及其關聯公司的註冊商標。
+除非另有記載，否則此頁面的內容是依照 [Creative Commons 姓名標示 4.0 授權](https://creativecommons.org/licenses/by/4.0/)提供的。程式碼範例依照 [Apache 2.0 授權](https://www.apache.org/licenses/LICENSE-2.0)提供的。詳情請參閱 [Google Developers 網站政策](https://developers.google.com/site-policies)。Java 是 Oracle 及其關聯公司的註冊商標。
