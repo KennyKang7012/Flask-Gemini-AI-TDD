@@ -30,8 +30,8 @@
 | Phase 10 | 最終整合確認與文件 | ✅ 完成 | `README.md` 建置指南、瀏覽器手動驗證（`9813071`） |
 
 ### 品質基線數據（實測確認）
-- **自動化測試（`pytest`）**：**58 passed / 0 failed**（`test_gemini_client.py` 10、`test_review_logic.py` 14、`test_routes_api.py` 29、`test_routes_web.py` 5）。
-- **測試覆蓋率（`coverage` on `app/`）**：**94%**（268 statements，17 missed，高於設計要求之 80% 門檻）。
+- **自動化測試（`pytest`）**：**61 passed / 0 failed**（`test_gemini_client.py` 11、`test_review_logic.py` 14、`test_routes_api.py` 31、`test_routes_web.py` 5）。
+- **測試覆蓋率（`coverage` on `app/`）**：**95%**（280 statements，13 missed，高於設計要求之 80% 門檻）。
 - **程式碼風格（`flake8`）**：**0 errors / 0 warnings**（`max-line-length = 100`）。
 - **版控安全**：`.env` 已列入 `.gitignore` 且確認未納入 Git 追蹤。
 - **已知審查問題與修復進度**：詳見 `code_review_report.md`（共 4 High / 9 Medium / 5 Low）；High 4 項、Medium 全數（含 C-5）與 Low 多數（C-8/C-9/C-10/S-5）已修復（分支 `fix/*` 已合併 main）。
@@ -225,7 +225,7 @@ flowchart LR
 | --- | --- | --- |
 | `app/__init__.py` | 建立應用、載入 `.env`、初始化 `limiter`、註冊 Blueprint 與錯誤處理 | `limiter` 為模組級單例，測試須呼叫 `app.limiter.reset()`；500 handler 對 `/api/*` 已回傳 JSON |
 | `app/routes_api.py` | `/api/*` 驗證、速率限制、呼叫 Gemini 與錯誤對應 | 一律使用絕對匯入；共享限流、非 dict JSON 防護、aspects 白名單已修復 |
-| `app/services/gemini_client.py` | 封裝 `google-genai` SDK | API 金鑰由 SDK 自動讀取 `GEMINI_API_KEY`；目前每次請求重建 `genai.Client()` 且無 timeout |
+| `app/services/gemini_client.py` | 封裝 `google-genai` SDK | 底層 Client 以金鑰為鍵單例重用（60s timeout）、金鑰輪替自動重建、`reset_client()` 供測試重置 |
 | `app/services/review_logic.py` | 提示詞組裝與輸出解析 | `build_*_prompt` 線上使用中（圍欄已防逃逸）；`parse_*_output` 尚未接入 API |
 | `app/static/js/main.js` | 表單送出與結果渲染 | 禁止改用 `innerHTML`；已加入防連點與 120 秒 `fetch` 逾時（`C-8`） |
 | `tests/conftest.py` | 提供 `app` / `client` fixture | `create_app()` 會執行 `load_dotenv()`，撰寫新測試時務必 mock `GeminiClient` 或 `delenv("GEMINI_API_KEY")` 避免打到真實 API |
@@ -251,6 +251,7 @@ flowchart LR
   - [x] **已修復（`fix/review-smalls`）**：`get_default_model()` 動態讀取；conftest 強制測試金鑰與模型，`load_dotenv()` 不再洩入真實 `.env`。
 - [x] 前端防連點與 `fetch` 逾時（`C-8`，Low）已一併修復（`fix/review-mediums`）。
 - [x] `check_api.py` 補上明確斷言與非零失敗結束碼（`C-9`）；`GeminiClient` 實例重用＋HTTP timeout、`from __future__` 3.9 相容（`C-10`）；CDN SRI 與安全回應標頭（`S-5`）——已於 `fix/review-smalls` 修復。
+- [x] **增量 review 發現（`code_review_delta.md`）已全數修復**：D-1 單例改以金鑰為鍵重建（含 Lock）＋`reset_client()`；D-2 conftest 改 `autouse=True` 環境隔離（實證：外部 `GEMINI_MODEL` 汙染下 11 tests 全過）；D-3 check_api 別名檢查防假陽性、改跨端點鑑別突發、移除多餘請求；D-4 bugfix 500/503 路徑補測試、CSP 補 `frame-ancestors/base-uri/form-action/object-src`、C-3 長度改以實際內容計算、C-2 錯誤訊息語意精確化。
 
 ### P1：測試自動化與覆蓋率補強
 - [ ] **E2E 測試自動化**：將目前以 `playwright-cli` 手動執行的瀏覽器驗證正式化為 Playwright 自動化測試（可搭配 mock Gemini 後端於 CI 執行），涵蓋首頁導覽、審查／診斷送出流程、錯誤顯示與 XSS 純文字渲染驗證。
