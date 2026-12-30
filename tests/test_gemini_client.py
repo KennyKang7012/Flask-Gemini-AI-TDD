@@ -8,7 +8,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.services.gemini_client import DEFAULT_MODEL, GeminiClient
+from app.services.gemini_client import (
+    DEFAULT_MODEL,
+    GeminiClient,
+    get_default_model,
+)
 
 
 # ---------- 建構子：環境變數檢查 ----------
@@ -23,6 +27,36 @@ def test_gemini_client_requires_key(monkeypatch):
 def test_default_model_from_spec():
     # 規格升級後的預設模型（gemini-2.5-flash 已棄置）
     assert DEFAULT_MODEL == "gemini-3.5-flash-lite"
+
+
+# ---------- C-5：DEFAULT_MODEL 動態讀取 ----------
+
+
+def test_get_default_model_falls_back_when_env_empty(monkeypatch):
+    monkeypatch.setenv("GEMINI_MODEL", "   ")
+    assert get_default_model() == "gemini-3.5-flash-lite"
+
+
+def test_get_default_model_reads_env_dynamically(monkeypatch):
+    monkeypatch.setenv("GEMINI_MODEL", "custom-model-x")
+    assert get_default_model() == "custom-model-x"
+
+
+def test_client_uses_dynamic_default_model(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setenv("GEMINI_MODEL", "dynamic-model")
+    c = GeminiClient()
+    assert c.model == "dynamic-model"
+
+
+# ---------- C-10：底層客戶端重用 ----------
+
+
+def test_underlying_client_is_reused(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    c1 = GeminiClient()
+    c2 = GeminiClient()
+    assert c1._client is c2._client
 
 
 def test_explicit_model_overrides_default(monkeypatch):

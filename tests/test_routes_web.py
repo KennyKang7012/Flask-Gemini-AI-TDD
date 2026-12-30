@@ -26,3 +26,23 @@ def test_web_404_stays_html(client):
     res = client.get("/no-such-page")
     assert res.status_code == 404
     assert res.content_type.startswith("text/html")
+
+
+def test_base_html_has_cdn_sri_hashes(client):
+    """S-5 修復驗證：CDN 資源應附 integrity 與 crossorigin。"""
+    html = client.get("/").get_data(as_text=True)
+    assert html.count('integrity="sha384-') >= 2
+    assert 'crossorigin="anonymous"' in html
+
+
+def test_security_headers_are_set(client):
+    """S-5 修復驗證：基礎安全回應標頭（畫面與 API 皆需）。"""
+    res = client.get("/")
+    assert res.headers["X-Content-Type-Options"] == "nosniff"
+    assert res.headers["X-Frame-Options"] == "DENY"
+    assert res.headers["Referrer-Policy"] == "no-referrer"
+    assert "default-src 'self'" in res.headers["Content-Security-Policy"]
+
+    api = client.get("/api/health")
+    assert api.headers["X-Content-Type-Options"] == "nosniff"
+    assert api.headers["X-Frame-Options"] == "DENY"

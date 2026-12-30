@@ -41,6 +41,23 @@ def create_app():
             }
         ), 429
 
+    @app.after_request
+    def set_security_headers(resp):
+        # S-5 修復：基礎安全回應標頭
+        resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+        resp.headers.setdefault("X-Frame-Options", "DENY")
+        resp.headers.setdefault("Referrer-Policy", "no-referrer")
+        resp.headers.setdefault(
+            "Content-Security-Policy",
+            (
+                "default-src 'self'; "
+                "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+                "script-src 'self' https://cdn.jsdelivr.net; "
+                "img-src 'self' data:; connect-src 'self'"
+            ),
+        )
+        return resp
+
     @app.errorhandler(HTTPException)
     def handle_http_exception(e):
         # A-1 修復：/api/* 一律回傳統一 JSON 錯誤格式；

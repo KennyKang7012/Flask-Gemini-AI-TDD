@@ -30,11 +30,11 @@
 | Phase 10 | 最終整合確認與文件 | ✅ 完成 | `README.md` 建置指南、瀏覽器手動驗證（`9813071`） |
 
 ### 品質基線數據（實測確認）
-- **自動化測試（`pytest`）**：**51 passed / 0 failed**（`test_gemini_client.py` 6、`test_review_logic.py` 14、`test_routes_api.py` 28、`test_routes_web.py` 3）。
-- **測試覆蓋率（`coverage` on `app/`）**：**93%**（251 statements，17 missed，高於設計要求之 80% 門檻）。
+- **自動化測試（`pytest`）**：**58 passed / 0 failed**（`test_gemini_client.py` 10、`test_review_logic.py` 14、`test_routes_api.py` 29、`test_routes_web.py` 5）。
+- **測試覆蓋率（`coverage` on `app/`）**：**94%**（268 statements，17 missed，高於設計要求之 80% 門檻）。
 - **程式碼風格（`flake8`）**：**0 errors / 0 warnings**（`max-line-length = 100`）。
 - **版控安全**：`.env` 已列入 `.gitignore` 且確認未納入 Git 追蹤。
-- **已知審查問題與修復進度**：詳見 `code_review_report.md`（共 4 High / 9 Medium / 5 Low）；High 4 項與 Medium 6 項（C-3/C-4/C-6/S-2/S-3/S-4）已修復（`fix/review-highs`、`fix/review-mediums`），前端防連點與逾時（C-8）亦已一併處理。
+- **已知審查問題與修復進度**：詳見 `code_review_report.md`（共 4 High / 9 Medium / 5 Low）；High 4 項、Medium 全數（含 C-5）與 Low 多數（C-8/C-9/C-10/S-5）已修復（分支 `fix/*` 已合併 main）。
 
 ---
 
@@ -248,7 +248,9 @@ flowchart LR
 - [x] 為 `aspects` 加上白名單與上限、對 Prompt 程式碼圍欄做防逃逸處理，並設定 Flask `MAX_CONTENT_LENGTH`（`S-3`、`S-4`）。
 - [x] 拆分 `_run_gemini` 的設定錯誤與 SDK 執行期錯誤，不再將原始 `RuntimeError` 字串外洩給用戶端，並補上伺服器例外日誌（`C-6`、`S-2`）。
 - [ ] 將 `DEFAULT_MODEL` 改為動態讀取函式以解決匯入時序與空字串問題，並在測試中隔離 `.env` 載入（`C-5`）。
+  - [x] **已修復（`fix/review-smalls`）**：`get_default_model()` 動態讀取；conftest 強制測試金鑰與模型，`load_dotenv()` 不再洩入真實 `.env`。
 - [x] 前端防連點與 `fetch` 逾時（`C-8`，Low）已一併修復（`fix/review-mediums`）。
+- [x] `check_api.py` 補上明確斷言與非零失敗結束碼（`C-9`）；`GeminiClient` 實例重用＋HTTP timeout、`from __future__` 3.9 相容（`C-10`）；CDN SRI 與安全回應標頭（`S-5`）——已於 `fix/review-smalls` 修復。
 
 ### P1：測試自動化與覆蓋率補強
 - [ ] **E2E 測試自動化**：將目前以 `playwright-cli` 手動執行的瀏覽器驗證正式化為 Playwright 自動化測試（可搭配 mock Gemini 後端於 CI 執行），涵蓋首頁導覽、審查／診斷送出流程、錯誤顯示與 XSS 純文字渲染驗證。

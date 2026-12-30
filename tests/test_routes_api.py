@@ -161,6 +161,14 @@ def test_review_api_gemini_failure_returns_503(client, monkeypatch):
 # ---------- 速率限制 ----------
 
 
+def test_info_reports_configured_model(client, monkeypatch):
+    """C-5 修復驗證：/api/info 應動態反映 GEMINI_MODEL。"""
+    monkeypatch.setenv("GEMINI_MODEL", "info-model")
+    res = client.get("/api/info")
+    assert res.status_code == 200
+    assert res.get_json()["data"]["model"] == "info-model"
+
+
 def test_rate_limit_health_exceeds(client):
     statuses = [client.get("/api/health").status_code for _ in range(12)]
     assert statuses[0] == 200

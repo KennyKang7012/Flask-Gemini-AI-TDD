@@ -19,9 +19,9 @@ from flask import Blueprint, current_app, jsonify, request
 from app import limiter
 from app.domain.models import BugfixRequest, ReviewRequest
 from app.services.gemini_client import (
-    DEFAULT_MODEL,
     GeminiClient,
     GeminiConfigError,
+    get_default_model,
 )
 from app.services.review_logic import (
     VALID_ASPECTS,
@@ -118,7 +118,7 @@ def info_api():
     return _success(
         {
             "app": "AI 程式碼審查工具",
-            "model": DEFAULT_MODEL,
+            "model": get_default_model(),
             "endpoints": {
                 "/api/review": "POST 程式碼審查",
                 "/api/bugfix": "POST 錯誤診斷",

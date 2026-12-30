@@ -1,21 +1,34 @@
-"""Phase 7 運作確認腳本：curl 的等價驗證（避免 console 編碼問題改以 urllib）。
+"""Phase 7 運作確認腳本（C-9 強化：明確斷言與非零結束碼）。
 
 執行前提：開發伺服器已啟動（run.py）。
 涵蓋：
-1. GET /api/health
-2. GET /api/info
+1. GET /api/health 結構
+2. GET /api/info 模型資訊
 3. POST /api/review 驗證失敗（400 VALIDATION_ERROR）
-4. POST /api/review 真實呼叫（Gemini）
-5. POST /api/bugfix 真實呼叫（Gemini）
+4. POST /api/review 真實呼叫（Gemini，會消耗配額）
+5. POST /api/bugfix 真實呼叫（Gemini，會消耗配額）
 6. 速率限制：/api/* 共享 10 次/分鐘 → 超額回 429 RATE_LIMIT
+
+任一檢查失敗時以 exit code 1 結束。
 """
 
 import json
+import sys
 import time
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 BASE = "http://127.0.0.1:5000"
+
+failures = []
+
+
+def check(label, condition, detail=""):
+    tag = "[PASS]" if condition else "[FAIL]"
+    suffix = f"：{detail}" if (detail and not condition) else ""
+    print(f"{tag} {label}{suffix}")
+    if not condition:
+        failures.append(f"{label}{suffix}")
 
 
 def _request(method, path, payload=None):
@@ -36,29 +49,38 @@ def _request(method, path, payload=None):
         raise RuntimeError(f"連線失敗（伺服器尚未啟動？）：{e}") from e
 
 
-def show(label, result):
-    status, body = result
+def _show(body, limit=300):
     compact = json.dumps(body, ensure_ascii=False)
-    if len(compact) > 300:
-        compact = compact[:300] + "…（略）"
-    print(f"[{label}] HTTP {status}\n  {compact}\n")
+    print("  " + (compact if len(compact) <= limit else compact[:limit] + "…（略）"))
 
 
 def main():
     print("=== 1. 健康檢查 ===")
-    show("GET /api/health", _request("GET", "/api/health"))
-
-    print("=== 2. API 資訊 ===")
-    show("GET /api/info", _request("GET", "/api/info"))
-
-    print("=== 3. 驗證失敗（缺少 code / level 不合法）===")
-    show("POST /api/review 空物件", _request("POST", "/api/review", {}))
-    show(
-        "POST /api/review level 錯誤",
-        _request("POST", "/api/review", {"code": "x", "level": "nope"}),
+    status, body = _request("GET", "/api/health")
+    _show(body)
+    check("GET /api/health 200", status == 200)
+    check(
+        "health 回應結構",
+        status == 200
+        and body.get("success") is True
+        and body.get("data", {}).get("status") == "ok",
     )
 
-    print("=== 4. 真實呼叫：程式碼審查（Gemini）===")
+    print("=== 2. API 資訊 ===")
+    status, body = _request("GET", "/api/info")
+    _show(body)
+    check("GET /api/info 200", status == 200)
+    check("info 模型資訊", status == 200 and bool(body.get("data", {}).get("model")))
+
+    print("=== 3. 驗證失敗 ===")
+    status, body = _request("POST", "/api/review", {})
+    _show(body)
+    check("review 空物件 400", status == 400)
+    check("空物件錯誤碼", status == 400 and body.get("error", {}).get("code") == "VALIDATION_ERROR")
+    status, body = _request("POST", "/api/review", {"code": "x", "level": "nope"})
+    check("review level 錯誤 400", status == 400)
+
+    print("=== 4. 真實呼叫：程式碼審查 ===")
     t0 = time.time()
     status, body = _request(
         "POST",
@@ -70,9 +92,18 @@ def main():
         },
     )
     print(f"HTTP {status}，耗時 {time.time() - t0:.1f} 秒")
-    print(json.dumps(body, ensure_ascii=False)[:600], "\n")
-
-    print("=== 5. 真實呼叫：錯誤診斷（Gemini）===")
+    _show(body, 200)
+    check("review 真實呼叫 200", status == 200)
+    check(
+        "review 回應結構",
+        status == 200 and bool(body.get("data", {}).get("raw_response")),
+    )
+    check(
+        "review 別名一致",
+        body.get("data", {}).get("review_text") == body.get("data", {}).get("raw_response"),
+    )
+    status, body = _request("GET", "/api/health")  # 避免突發配額計數混亂的緩衝
+    print("=== 5. 真實呼叫：錯誤診斷 ===")
     t0 = time.time()
     status, body = _request(
         "POST",
@@ -84,18 +115,38 @@ def main():
         },
     )
     print(f"HTTP {status}，耗時 {time.time() - t0:.1f} 秒")
-    print(json.dumps(body, ensure_ascii=False)[:600], "\n")
+    _show(body, 200)
+    check("bugfix 真實呼叫 200", status == 200)
+    check(
+        "bugfix 回應結構",
+        status == 200 and bool(body.get("data", {}).get("raw_response")),
+    )
+    check(
+        "bugfix 別名一致",
+        body.get("data", {}).get("bugfix_text") == body.get("data", {}).get("raw_response"),
+    )
+    status, body = _request("GET", "/api/health")
 
-    print("=== 6. 速率限制：連續請求至超額（共享 10 次/分鐘）===")
+    print("=== 6. 速率限制（共享 10 次/分鐘）===")
     statuses = []
-    for i in range(1, 12):
-        status, _ = _request("GET", "/api/health")
-        statuses.append(status)
-        if status != 200:
+    for _ in range(12):
+        s, _body = _request("GET", "/api/health")
+        statuses.append(s)
+        if s != 200:
             break
-    print("連續 /api/health 的狀態碼序列：", " → ".join(map(str, statuses)))
-    if statuses and statuses[-1] == 429:
-        print("已觸發 429 RATE_LIMIT（前 6 次測試請求也計入本分鐘額度）\n")
+    print("連續 /api/health 狀態碼：", " → ".join(map(str, statuses)))
+    check("突發請求觸發 429", 429 in statuses, f"序列：{statuses}")
+    if 429 in statuses:
+        s, b = _request("GET", "/api/health")
+        check("429 錯誤碼 RATE_LIMIT", s == 429 and b.get("error", {}).get("code") == "RATE_LIMIT")
+
+    print()
+    if failures:
+        print(f"共 {len(failures)} 項檢查失敗：")
+        for f in failures:
+            print(" -", f)
+        sys.exit(1)
+    print("全部檢查通過 ✅")
 
 
 if __name__ == "__main__":
